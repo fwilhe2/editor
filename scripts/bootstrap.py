@@ -129,6 +129,10 @@ def bootstrap(args: argparse.Namespace) -> int:
     kept = changelog.read_text(encoding="utf-8").split("## Unreleased")[0]
     headings = "## Unreleased\n\n### Breaking changes\n\n### Changes\n\n### Fixes\n"
     changelog.write_text(kept + headings, encoding="utf-8")
+    # Nor are its issues; the README beside them says how they work.
+    for issue in (ROOT / "issues").glob("*.md"):
+        if issue.name != "README.md":
+            issue.unlink()
     print(f"bootstrap: {changed} files rewritten, {renamed} renamed — {slug} / {name} / {app_id}")
     print("bootstrap: next, doc/bootstrap.md from step 3 (cargo test, then the judgement half)")
     return 0

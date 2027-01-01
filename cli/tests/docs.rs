@@ -23,9 +23,9 @@ use std::path::{Path, PathBuf};
 
 /// The top-level directories a documented path may start with. Build output (`target/`,
 /// `ui_web/dist/`) is deliberately absent: it is not there on a fresh checkout.
-const ROOTS: [&str; 12] = [
-    ".claude", ".github", "cli", "core", "doc", "examples", "scripts", "ui_gtk", "ui_mac",
-    "ui_tui", "ui_web", "ui_win32",
+const ROOTS: [&str; 13] = [
+    ".claude", ".github", "cli", "core", "doc", "examples", "issues", "scripts", "ui_gtk",
+    "ui_mac", "ui_tui", "ui_web", "ui_win32",
 ];
 
 /// Paths the documentation names that are generated, and so absent from a fresh checkout.

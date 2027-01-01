@@ -29,6 +29,7 @@ it: **Quill**, a plain text editor. Six front-ends, all Rust, none holding docum
 | `doc/ci.md` | The two CI tiers, why the Windows and macOS shells are checked from Linux, the CI traps, and how to screenshot each GUI from Linux |
 | `doc/cli-parity.md` | Every `App` method and the CLI command reaching it — checked by a test |
 | `doc/third-party.md` | The generated list of components and licences every shell's About shows |
+| `issues/` | What is to be done, one file each |
 | `doc/simplicity.md` | The rules for adding anything |
 | `doc/releasing.md` | How a version is decided and published, and what happens when GitHub has a bad day |
 | `doc/shells/*.md` | Each shell's conventions, how it is verified, and its named gaps |
@@ -120,6 +121,14 @@ ui_web/build.sh debug && ui_web/smoke.sh debug
   saying why it is there. `--locked` in CI; there is no MSRV. The
   one supported Rust is `rust-toolchain.toml`'s, which Dependabot moves.
 - GitHub Actions are pinned by commit hash with the tag in a comment.
+- **Issues are files in `issues/`** (`issues/README.md`). Start work by reading them. The commit that
+  does the work ticks its boxes, and the one that finishes an issue deletes the file.
+- **Recurring work is a skill** in `.claude/skills/`, which any agent can follow: new-issue,
+  tidy-issues, suggest-task, audit-code, audit-pins, prepare-release.
+- **No new terms without asking.** Before adding a dependency, a CI tool, an image or a download, read
+  its licence. Anything beyond an ordinary open-source one (an EULA, a fee, use restrictions) is added
+  only with the owner's yes.
+- `TODO:` marks something suspected wrong and not yet reproduced: what was checked, and what was not.
 - **A change someone using the application would notice adds its line to `CHANGELOG.md`'s
   `## Unreleased`**, in their words, in the same commit. The heading it goes under decides the next
   version (`doc/releasing.md`). Nobody edits a version by hand.

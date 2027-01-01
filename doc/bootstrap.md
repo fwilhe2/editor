@@ -49,8 +49,8 @@ scripts/bootstrap.py --check quill     # must print: no trace of 'quill'
 ```
 
 It rewrites every tracked text file (Cargo.lock included) and renames the files named for the
-application ID. It also empties `CHANGELOG.md`: the template's release notes are
-not yours. It leaves three files alone because they describe the template — this one, the
+application ID. It also empties `CHANGELOG.md` and
+`issues/`: the template's release notes and to-do list are not yours. It leaves three files alone because they describe the template — this one, the
 script itself, and `.claude/skills/bootstrap/SKILL.md`. Delete all three once you are done (step 9).
 
 ## 2. Licence and authorship
