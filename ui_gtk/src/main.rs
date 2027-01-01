@@ -12,6 +12,7 @@
 
 mod args;
 mod keymap;
+mod licences;
 mod menu;
 mod paint;
 mod window;

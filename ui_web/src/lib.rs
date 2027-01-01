@@ -20,6 +20,7 @@
 //! desktop application, so there is one toolbar of common verbs and **Ctrl+K**, a palette over
 //! every [`Command`] (`doc/shells/web.md`).
 
+mod about;
 mod keymap;
 mod metrics;
 
@@ -435,11 +436,12 @@ impl Ui {
                     self.say("No match");
                 }
             }
-            Command::About => self.say(format!(
-                "{} {} — a shared core with native shells, compiled to WebAssembly. MIT licensed.",
-                quill_core::APP_NAME,
-                quill_core::VERSION
-            )),
+            Command::About => {
+                if let Err(error) = about::show(&self.dom.document) {
+                    web_sys::console::error_1(&error);
+                }
+                return;
+            }
         }
         self.after_input();
     }

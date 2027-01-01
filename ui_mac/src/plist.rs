@@ -58,7 +58,7 @@ pub fn info_plist() -> String {
 			<key>CFBundleTypeName</key>
 			<string>Plain Text</string>
 			<key>CFBundleTypeRole</key>
-			<string>Quill</string>
+			<string>Editor</string>
 			<key>LSHandlerRank</key>
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>

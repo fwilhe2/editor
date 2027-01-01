@@ -25,6 +25,7 @@ unsaved changes are defended with `beforeunload`.
 |---|---|
 | `src/keymap.rs` | `KeyboardEvent` values to actions, DOM-free; ⌘ on a Mac and Ctrl elsewhere resolved at the edge |
 | `src/metrics.rs` | `Metrics` on a canvas, in the page's own computed font; a fallback width where there is no canvas |
+| `src/about.rs` | the About `<dialog>`: the build and every component's licence |
 | `src/lib.rs` | the page: rendering, the hidden `<textarea>` typing and the input method arrive through, the palette, the find bar |
 | `index.html`, `style.css` | the elements, and the CSS — which turns kerning and ligatures off so a row is the sum of its characters, as it is measured |
 | `build.sh` | `cargo build` + `wasm-bindgen`, refusing a CLI version that differs from `Cargo.lock`'s |

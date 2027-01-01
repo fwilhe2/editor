@@ -4,7 +4,7 @@
 
 //! The window: one `HWND`, one message loop, and nothing that owns a document.
 //!
-//! **No `EDIT` or rich-edit control, ever.** Both own their own text, exactly as `GtkTextView`
+//! **No `EDIT` or rich-edit control holds the document, ever.** Both own their own text, exactly as `GtkTextView`
 //! and `contenteditable` do, and the moment one exists there are two documents. Every paint fills
 //! the client area from [`App::view`]; every key goes to the core.
 //!
@@ -54,13 +54,13 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyCaret, DestroyWindow,
     DispatchMessageW, EnableMenuItem, GWLP_USERDATA, GetClientRect, GetMessageW, GetScrollInfo,
     GetWindowLongPtrW, HMENU, HideCaret, IDC_IBEAM, IDNO, IDYES, IsDialogMessageW, LoadCursorW,
-    LoadIconW, MB_ICONINFORMATION, MB_ICONWARNING, MB_OK, MB_YESNOCANCEL, MF_ENABLED, MF_GRAYED,
-    MF_POPUP, MF_SEPARATOR, MF_STRING, MSG, MessageBoxW, PostMessageW, PostQuitMessage,
-    RegisterClassW, RegisterWindowMessageW, SB_LINEDOWN, SB_LINEUP, SB_PAGEDOWN, SB_PAGEUP,
-    SB_THUMBPOSITION, SB_THUMBTRACK, SB_VERT, SCROLLBAR_COMMAND, SCROLLINFO, SIF_DISABLENOSCROLL,
-    SIF_PAGE, SIF_POS, SIF_RANGE, SIF_TRACKPOS, SPI_GETWHEELSCROLLLINES, SW_SHOW, SWP_NOACTIVATE,
-    SWP_NOZORDER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SetCaretPos, SetMenu, SetWindowLongPtrW,
-    SetWindowPos, SetWindowTextW, ShowCaret, ShowWindow, SystemParametersInfoW, TranslateMessage,
+    LoadIconW, MB_ICONWARNING, MB_YESNOCANCEL, MF_ENABLED, MF_GRAYED, MF_POPUP, MF_SEPARATOR,
+    MF_STRING, MSG, MessageBoxW, PostMessageW, PostQuitMessage, RegisterClassW,
+    RegisterWindowMessageW, SB_LINEDOWN, SB_LINEUP, SB_PAGEDOWN, SB_PAGEUP, SB_THUMBPOSITION,
+    SB_THUMBTRACK, SB_VERT, SCROLLBAR_COMMAND, SCROLLINFO, SIF_DISABLENOSCROLL, SIF_PAGE, SIF_POS,
+    SIF_RANGE, SIF_TRACKPOS, SPI_GETWHEELSCROLLLINES, SW_SHOW, SWP_NOACTIVATE, SWP_NOZORDER,
+    SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SetCaretPos, SetMenu, SetWindowLongPtrW, SetWindowPos,
+    SetWindowTextW, ShowCaret, ShowWindow, SystemParametersInfoW, TranslateMessage,
     WINDOW_EX_STYLE, WM_APP, WM_CHAR, WM_CLOSE, WM_COMMAND, WM_CREATE, WM_DESTROY, WM_DPICHANGED,
     WM_ERASEBKGND, WM_INITMENUPOPUP, WM_KEYDOWN, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP,
     WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCCREATE, WM_NCDESTROY, WM_PAINT, WM_SETFOCUS,
@@ -381,21 +381,7 @@ fn run(hwnd: HWND, command: Command) {
                 }
             });
         }
-        Command::About => {
-            let text = wide(&format!(
-                "{} {}\n\nA shared core with native shells — this one Win32 and GDI.\nMIT licence.",
-                quill_core::APP_NAME,
-                quill_core::VERSION
-            ));
-            unsafe {
-                MessageBoxW(
-                    Some(hwnd),
-                    PCWSTR(text.as_ptr()),
-                    w!("About Quill"),
-                    MB_OK | MB_ICONINFORMATION,
-                );
-            }
-        }
+        Command::About => crate::about::show(hwnd),
     }
     with(hwnd, |w| w.after_input(hwnd));
 }
@@ -921,6 +907,9 @@ pub fn run_window(app: Arc<App>) -> windows::core::Result<()> {
             if find != 0
                 && IsDialogMessageW(HWND(find as *mut c_void), &raw const message).as_bool()
             {
+                continue;
+            }
+            if crate::about::took(&message) {
                 continue;
             }
             // What turns WM_KEYDOWN into WM_CHAR. Without it nothing types.

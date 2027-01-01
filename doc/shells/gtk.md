@@ -26,6 +26,7 @@ input methods work.
 | `menu.rs` | the primary menu's sections and GNOME's accelerators, as data |
 | `keymap.rs` | editing keys (motion, deletion) to actions; text comes from the input method |
 | `paint.rs` | `PangoMetrics` and `paint` — Pango on cairo, no GTK needed, so `--render-to` needs no display |
+| `licences.rs` | About's Legal section: an index of the components, and the dialog with every text |
 | `window.rs` | the window, its signals, the dialogs, the observer bridge |
 
 ## Verification

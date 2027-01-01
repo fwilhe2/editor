@@ -319,6 +319,7 @@ impl Ui {
             .license_type(gtk::License::MitX11)
             .comments("A shared core with native shells")
             .build();
+        crate::licences::add_to(&about);
         about.present(Some(&self.window));
     }
 }

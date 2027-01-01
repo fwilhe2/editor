@@ -46,6 +46,7 @@ features = [
   "HtmlAnchorElement",
   "HtmlButtonElement",
   "HtmlCanvasElement",
+  "HtmlDialogElement",
   "HtmlDocument",
   "HtmlElement",
   "HtmlInputElement",

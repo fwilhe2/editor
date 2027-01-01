@@ -60,6 +60,10 @@ enum Mode {
         query: String,
         selected: usize,
     },
+    /// About, scrolled to this row: the build and every third-party licence.
+    About {
+        top: usize,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -159,6 +163,7 @@ impl Shell {
         match self.mode.clone() {
             Mode::Prompt { kind, input } => return self.on_prompt_key(kind, input, key),
             Mode::Palette { query, selected } => return self.on_palette_key(query, selected, key),
+            Mode::About { top } => return self.on_about_key(top, key.code),
             Mode::Normal => {}
         }
         let Some(action) = keymap::action_for(key) else {
@@ -237,13 +242,7 @@ impl Shell {
                 let found = self.app.find_again(Search::Backward);
                 self.say_unless(found, "No match");
             }
-            Command::About => {
-                self.status = format!(
-                    "{} {} — a shared core with native shells. MIT licensed.",
-                    quill_core::APP_NAME,
-                    quill_core::VERSION
-                );
-            }
+            Command::About => self.mode = Mode::About { top: 0 },
         }
     }
 
@@ -365,7 +364,42 @@ impl Shell {
         self.mode = Mode::Palette { query, selected };
     }
 
+    /// The rows About has at the terminal's width, and how many of them show.
+    fn about_rows(&self) -> (Vec<String>, usize) {
+        let (width, height) = self.size;
+        let rows = wrapped(&quill_core::third_party::about(), usize::from(width));
+        (rows, usize::from(height.saturating_sub(1)))
+    }
+
+    fn on_about_key(&mut self, top: usize, key: KeyCode) {
+        let (rows, page) = self.about_rows();
+        let last = rows.len().saturating_sub(page);
+        let top = match key {
+            KeyCode::Esc | KeyCode::Char('q') => {
+                self.mode = Mode::Normal;
+                return;
+            }
+            KeyCode::Up => top.saturating_sub(1),
+            KeyCode::Down => top + 1,
+            KeyCode::PageUp => top.saturating_sub(page),
+            KeyCode::PageDown | KeyCode::Char(' ') => top + page,
+            KeyCode::Home => 0,
+            KeyCode::End => last,
+            _ => top,
+        };
+        self.mode = Mode::About { top: top.min(last) };
+    }
+
     pub fn on_mouse(&mut self, mouse: MouseEvent) {
+        if let Mode::About { top } = self.mode {
+            let key = match mouse.kind {
+                MouseEventKind::ScrollDown => KeyCode::Down,
+                MouseEventKind::ScrollUp => KeyCode::Up,
+                _ => return,
+            };
+            self.redraw.raise();
+            return self.on_about_key(top, key);
+        }
         let text = self.text_area();
         let frame = Self::frame_for(text);
         let inside = text.contains(Position::new(mouse.column, mouse.row));
@@ -391,6 +425,21 @@ impl Shell {
     pub fn draw(&mut self, frame: &mut ratatui::Frame) {
         let area = frame.area();
         self.size = (area.width, area.height);
+        if let Mode::About { top } = self.mode {
+            let (rows, page) = self.about_rows();
+            let shown: Vec<Line> = rows
+                .into_iter()
+                .skip(top)
+                .take(page)
+                .map(Line::from)
+                .collect();
+            frame.render_widget(Paragraph::new(shown), area);
+            let hint = Rect::new(area.x, area.bottom().saturating_sub(1), area.width, 1);
+            let keys = Paragraph::new("About — arrows and Page Up/Down scroll, Esc closes");
+            let reversed = Style::default().add_modifier(Modifier::REVERSED);
+            frame.render_widget(keys.style(reversed), hint.intersection(area));
+            return;
+        }
         let (gutter, text, status, hint) = self.areas(area);
         let view = self.app.view(&Self::frame_for(text));
 
@@ -515,6 +564,25 @@ impl Shell {
     }
 }
 
+/// `text` broken into rows of at most `width` characters, at a space where there is one: a licence
+/// that is one long line has to be readable to the end. (The document's own wrapping is the core's;
+/// this is a constant no caret ever moves in.)
+fn wrapped(text: &str, width: usize) -> Vec<String> {
+    let width = width.max(1);
+    let mut rows = Vec::new();
+    for line in text.lines() {
+        let mut rest: Vec<char> = line.trim_end().chars().collect();
+        while rest.len() > width {
+            let space = rest[..=width].iter().rposition(|c| *c == ' ');
+            let at = space.filter(|&at| at > 0).unwrap_or(width);
+            rows.push(rest[..at].iter().collect());
+            rest.drain(..at + usize::from(rest[at] == ' '));
+        }
+        rows.push(rest.into_iter().collect());
+    }
+    rows
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -636,6 +704,32 @@ mod tests {
         );
         press(&mut shell, KeyCode::Enter);
         assert_eq!(shell.app.selected_text(), "abc");
+    }
+
+    #[test]
+    fn about_scrolls_to_the_last_licence_and_escape_returns_to_the_document() {
+        let mut shell = shell("text");
+        shell.run(Command::About);
+        let rows = screen(&mut shell, 60, 12);
+        assert_eq!(rows[0], "Quill");
+        assert!(rows[3].starts_with(quill_core::VERSION), "{rows:?}");
+        press(&mut shell, KeyCode::End);
+        let end = quill_core::third_party::about();
+        let end = end.split_whitespace().last().unwrap();
+        let rows = screen(&mut shell, 60, 12);
+        assert!(rows[10].ends_with(end), "{rows:?}");
+        press(&mut shell, KeyCode::Down);
+        assert_eq!(screen(&mut shell, 60, 12), rows, "it stops at the end");
+        press(&mut shell, KeyCode::Esc);
+        assert_eq!(screen(&mut shell, 60, 12)[0], "1 text");
+    }
+
+    #[test]
+    fn about_wraps_at_spaces_and_breaks_a_word_that_cannot_fit() {
+        assert_eq!(
+            wrapped("ab cd ef\n\nabcdefg", 5),
+            ["ab cd", "ef", "", "abcde", "fg"]
+        );
     }
 
     #[test]

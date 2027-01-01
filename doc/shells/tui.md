@@ -16,7 +16,8 @@ bottom listing the common ones (`^S Save  ^Q Close …`), the status line above 
 cursor as the caret. **Ctrl+P** opens a palette over every `Command`, ranked by
 `quill_core::command::score`. Save As is **Alt+S**, because most terminals send Ctrl+Shift+S as
 Ctrl+S. Discarding unsaved changes takes the same key twice — the terminal's Save/Discard dialog.
-The mouse clicks, drags to select, and scrolls.
+The mouse clicks, drags to select, and scrolls. About fills the terminal with the build and every
+third-party licence, scrolled by the usual keys; Esc or `q` closes it.
 
 ## Structure
 

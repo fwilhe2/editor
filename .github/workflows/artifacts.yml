@@ -272,7 +272,7 @@ jobs:
       - name: The browser boundary, in jsdom
         run: ./ui_web/smoke.sh release
       - name: Size
-        run: echo "editor_web_bg.wasm — $(stat -c%s ui_web/dist/editor_web_bg.wasm) bytes" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "quill_web_bg.wasm — $(stat -c%s ui_web/dist/quill_web_bg.wasm) bytes" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

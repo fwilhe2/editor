@@ -22,7 +22,8 @@ DPI v2, and `CF_UNICODETEXT` with CRLF on the clipboard.
 
 ## Structure
 
-The portable half compiles and tests on any host; only `gdi.rs` and `win.rs` need Windows.
+The portable half compiles and tests on any host; only `gdi.rs`, `win.rs` and `about.rs` need
+Windows.
 
 | File | Holds |
 |---|---|
@@ -31,6 +32,7 @@ The portable half compiles and tests on any host; only `gdi.rs` and `win.rs` nee
 | `keymap.rs` | virtual keys to actions, `WM_CHAR`'s UTF-16 surrogate pairs, what a character types |
 | `theme.rs` | the palette, the window's geometry, DPI scaling and wheel arithmetic |
 | `gdi.rs` | fonts, `GdiMetrics` (`GetTextExtentExPointW`), painting with `ExtTextOutW` given those same advances, and `--render-to`'s DIB |
+| `about.rs` | Help ▸ About: a modeless window with the build and every licence in a read-only `EDIT` (a constant, never the document) |
 | `win.rs` | the window procedure, the dialogs, the clipboard, the observer bridge |
 | `build.rs`, `data/` | the icon, the version block and the application manifest |
 

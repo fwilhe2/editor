@@ -141,6 +141,21 @@ const check = (label, actual, expected) => {
   await frame();
   check("Enter finds and the status follows", byId("position").textContent, "Ln 1, Col 5 · 2 lines · LF");
 
+  // jsdom has the element and not its methods.
+  dom.window.HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  key("k", { ctrlKey: true });
+  byId("palette-input").value = "about";
+  byId("palette-input").dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  press(byId("palette-input"), "Enter");
+  check("About opens a dialog", byId("about").open, true);
+  check("it says which build this is", /commit: /.test(byId("about-build").textContent), true);
+  const licences = [...document.querySelectorAll("#about-list details")];
+  check("every component is a row with its licence", licences.length > 20 &&
+    licences.every((row) => row.querySelector("pre").textContent.length > 100), true);
+  byId("about").removeAttribute("open");
+
   dom.window.confirm = () => true;
   document.querySelector('[data-command="file.new"]').click();
   await frame();

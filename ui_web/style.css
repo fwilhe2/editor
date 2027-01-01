@@ -250,3 +250,28 @@ kbd {
   font-family: var(--ui-font);
   color: var(--fg-dim);
 }
+
+/* The browser's own dialog: it brings the backdrop, the focus trap and Escape. */
+.about {
+  width: min(44rem, 92vw);
+  max-height: 80vh;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.about form {
+  float: right;
+}
+
+.about pre {
+  font-family: var(--text-font);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+}
+
+.about summary {
+  padding: 0.2rem 0;
+  cursor: pointer;
+}

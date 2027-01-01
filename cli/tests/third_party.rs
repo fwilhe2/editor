@@ -623,3 +623,27 @@ fn render(rows: &[Row]) -> String {
     out.push_str("];\n");
     out
 }
+
+/// Every shell passes the notices on: a binary is a copy, whoever started it.
+#[test]
+fn every_shell_shows_the_list() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mut shells = 0;
+    for entry in std::fs::read_dir(&root).unwrap().flatten() {
+        if !entry.file_name().to_string_lossy().starts_with("ui_") {
+            continue;
+        }
+        shells += 1;
+        let shown = std::fs::read_dir(entry.path().join("src"))
+            .unwrap()
+            .flatten()
+            .filter_map(|file| std::fs::read_to_string(file.path()).ok())
+            .any(|source| source.contains("third_party::"));
+        assert!(
+            shown,
+            "{} never reads quill_core::third_party (doc/third-party.md)",
+            entry.path().display()
+        );
+    }
+    assert!(shells > 0, "no shell found beside the CLI");
+}

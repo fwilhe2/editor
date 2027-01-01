@@ -24,14 +24,14 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObjectProtocol, Sel};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSAlert, NSAlertFirstButtonReturn, NSAlertSecondButtonReturn, NSAppearanceCustomization,
-    NSApplication, NSBeep, NSEvent, NSEventModifierFlags, NSGraphicsContext, NSMenuItem,
-    NSModalResponseOK, NSOpenPanel, NSPasteboard, NSPasteboardTypeString, NSSavePanel, NSTextField,
-    NSTextInputClient, NSView,
+    NSAboutPanelOptionCredits, NSAboutPanelOptionKey, NSAlert, NSAlertFirstButtonReturn,
+    NSAlertSecondButtonReturn, NSAppearanceCustomization, NSApplication, NSBeep, NSEvent,
+    NSEventModifierFlags, NSGraphicsContext, NSMenuItem, NSModalResponseOK, NSOpenPanel,
+    NSPasteboard, NSPasteboardTypeString, NSSavePanel, NSTextField, NSTextInputClient, NSView,
 };
 use objc2_foundation::{
-    NSArray, NSAttributedString, NSAttributedStringKey, NSNotFound, NSPoint, NSRange, NSRect,
-    NSSize, NSString, NSUInteger,
+    NSArray, NSAttributedString, NSAttributedStringKey, NSDictionary, NSNotFound, NSPoint, NSRange,
+    NSRect, NSSize, NSString, NSUInteger,
 };
 use quill_core::{App, Command, Observer, Search};
 
@@ -486,12 +486,25 @@ impl QuillView {
                     NSBeep();
                 }
             }
-            Command::About => {
-                NSApplication::sharedApplication(mtm).orderFrontStandardAboutPanel(None);
-            }
+            Command::About => about(mtm),
         }
         self.after_input();
         self.refresh();
+    }
+}
+
+/// The standard About panel. Which build this is and every third-party component's licence are its
+/// credits: the panel's one area that scrolls, and where a Mac application acknowledges them.
+fn about(mtm: MainThreadMarker) {
+    let credits =
+        NSAttributedString::from_nsstring(&NSString::from_str(&quill_core::third_party::about()));
+    // SAFETY: AppKit's own option key, to the type its documentation names.
+    unsafe {
+        let options = NSDictionary::<NSAboutPanelOptionKey, AnyObject>::from_slices(
+            &[NSAboutPanelOptionCredits],
+            &[&*credits],
+        );
+        NSApplication::sharedApplication(mtm).orderFrontStandardAboutPanelWithOptions(&options);
     }
 }
 

@@ -12,7 +12,7 @@
 //! `WinUI`.)
 //!
 //! **And half of it tests on Linux.** The command line, the menus as data, the keys, the theme
-//! and the window's geometry are portable modules; only `gdi.rs` and `win.rs` need Windows, and
+//! and the window's geometry are portable modules; only `gdi.rs`, `win.rs` and `about.rs` need Windows, and
 //! `cargo check --target x86_64-pc-windows-msvc` type-checks even those without it.
 
 // A GUI application, not a console one, or Explorer opens a console window behind it.
@@ -29,6 +29,8 @@ mod menu;
 #[cfg_attr(not(windows), allow(dead_code, reason = "only the window calls it"))]
 mod theme;
 
+#[cfg(windows)]
+mod about;
 #[cfg(windows)]
 mod gdi;
 #[cfg(windows)]

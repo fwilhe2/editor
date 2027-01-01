@@ -60,6 +60,18 @@ pub fn components() -> &'static [Component] {
     data::COMPONENTS
 }
 
+/// What a shell's About says where it has one plain text to say it in: the application, which build
+/// it is, and [`notices`].
+#[must_use]
+pub fn about() -> String {
+    format!(
+        "{}\nA shared core with native shells\n\n{}\n\n{}",
+        crate::APP_NAME,
+        crate::build_info::DESCRIPTION,
+        notices()
+    )
+}
+
 /// The whole list as one plain text, what `quill licences` prints and a shell shows in a scrolled
 /// pane: an index, then each distinct notice once, headed by every component it belongs to.
 #[must_use]
