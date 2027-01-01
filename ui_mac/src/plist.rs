@@ -18,7 +18,8 @@ pub const MINIMUM: &str = "15.0";
 pub fn info_plist() -> String {
     let name = quill_core::APP_NAME;
     let id = quill_core::APP_ID;
-    let version = quill_core::VERSION;
+    // The number alone: Apple takes up to three integers and no `-dev`.
+    let version = quill_core::VERSION.split('-').next().unwrap_or_default();
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -89,6 +90,18 @@ mod tests {
             plist.contains("<string>Alternate</string>"),
             "offered, never taken"
         );
+    }
+
+    #[test]
+    fn the_version_is_three_integers() {
+        let plist = info_plist();
+        let (_, rest) = plist
+            .split_once("<key>CFBundleVersion</key>\n\t<string>")
+            .unwrap();
+        let (version, _) = rest.split_once('<').unwrap();
+        let parts: Vec<u32> = version.split('.').map(|n| n.parse().unwrap()).collect();
+        assert_eq!(parts.len(), 3, "{version}");
+        assert!(quill_core::VERSION.starts_with(version));
     }
 
     #[test]

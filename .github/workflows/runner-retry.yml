@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 Florian Wilhelm <fwilhelm.wgt+github@gmail.com>
+#
+# SPDX-License-Identifier: MIT
+name: Runner retry
+
+# Nobody has to press "Re-run failed jobs". When a run failed because no hosted runner took a job, a
+# runner was lost or the network failed, its failed jobs are run again; a release's are, whatever
+# failed, unless it was refused. `.github/scripts/reruns.py` has the rules, doc/releasing.md what
+# they come to.
+#
+# Each run is looked at when it ends. Every hour the runs that count, main's newest checks and
+# the newest release, are looked at again: an outage may outlast the first tries, or take the
+# run of this workflow with it.
+on:
+  workflow_run:
+    workflows:
+      - Release
+      - artifacts
+      - ci
+      - deny
+      - shells
+    types: [completed]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  retry:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ -n "$RUN" ]; then
+            .github/scripts/reruns.py finished "$RUN"
+          else
+            .github/scripts/reruns.py sweep
+          fi

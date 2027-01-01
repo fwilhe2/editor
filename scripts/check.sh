@@ -78,6 +78,9 @@ else
     skip dependencies "cargo install cargo-shear"
 fi
 
+gate reruns-test .github/scripts/reruns-test.py
+gate release-notes-test scripts/release-notes-test.py
+
 if command -v actionlint > /dev/null; then
     gate workflows env SHELLCHECK_OPTS="-S warning" actionlint
 else

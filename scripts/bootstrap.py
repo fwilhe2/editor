@@ -124,6 +124,11 @@ def bootstrap(args: argparse.Namespace) -> int:
         if OLD_ID in path.name:
             path.rename(path.with_name(path.name.replace(OLD_ID, app_id)))
             renamed += 1
+    # The template's release notes are not the new application's, and its first release is its own.
+    changelog = ROOT / "CHANGELOG.md"
+    kept = changelog.read_text(encoding="utf-8").split("## Unreleased")[0]
+    headings = "## Unreleased\n\n### Breaking changes\n\n### Changes\n\n### Fixes\n"
+    changelog.write_text(kept + headings, encoding="utf-8")
     print(f"bootstrap: {changed} files rewritten, {renamed} renamed — {slug} / {name} / {app_id}")
     print("bootstrap: next, doc/bootstrap.md from step 3 (cargo test, then the judgement half)")
     return 0

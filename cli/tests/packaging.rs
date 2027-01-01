@@ -147,3 +147,44 @@ fn a_desktop_application_ships_what_a_desktop_needs() {
         }
     }
 }
+
+/// Windows' version block and manifest carry the workspace's number, which nothing derives for
+/// them: `scripts/set-version.sh` writes them all at once.
+#[test]
+fn windows_says_the_same_version() {
+    let rc = include_str!("../../ui_win32/data/app.rc");
+    let manifest = include_str!("../../ui_win32/data/app.manifest");
+    let version = env!("CARGO_PKG_VERSION");
+    let dots = format!("{}.0", version.split('-').next().unwrap());
+    let commas = dots.replace('.', ",");
+    for line in rc.lines().filter(|line| line.contains("VERSION  ")) {
+        assert!(line.ends_with(&commas), "app.rc: {line}, not {commas}");
+    }
+    let quoted = format!("\"{dots}\"");
+    let strings = rc
+        .lines()
+        .filter(|line| line.contains("\"FileVersion\"") || line.contains("\"ProductVersion\""));
+    assert_eq!(
+        strings.filter(|line| line.ends_with(&quoted)).count(),
+        2,
+        "app.rc: not {dots}"
+    );
+    assert!(
+        manifest.contains(&format!("version={quoted}")),
+        "app.manifest: not {dots}"
+    );
+}
+
+/// What the release page links is what `artifacts.yml` packages: a package missing from the notes
+/// is one nobody finds.
+#[test]
+fn the_release_notes_link_every_package() {
+    let notes = include_str!("../../scripts/release-notes.py");
+    for p in &PACKAGED {
+        assert!(
+            notes.contains(&format!("\", \"{}\"),", p.binary)),
+            "{}",
+            p.binary
+        );
+    }
+}

@@ -1639,7 +1639,7 @@ dependencies = [
 
 [[package]]
 name = "quill-cli"
-version = "0.1.0"
+version = "0.1.0-dev"
 dependencies = [
  "clap",
  "quill-core",
@@ -1650,7 +1650,7 @@ dependencies = [
 
 [[package]]
 name = "quill-core"
-version = "0.1.0"
+version = "0.1.0-dev"
 dependencies = [
  "ropey",
  "serde",
@@ -1661,7 +1661,7 @@ dependencies = [
 
 [[package]]
 name = "quill-gtk"
-version = "0.1.0"
+version = "0.1.0-dev"
 dependencies = [
  "async-channel",
  "cairo-rs",
@@ -1673,7 +1673,7 @@ dependencies = [
 
 [[package]]
 name = "quill-mac"
-version = "0.1.0"
+version = "0.1.0-dev"
 dependencies = [
  "objc2",
  "objc2-app-kit",
@@ -1686,7 +1686,7 @@ dependencies = [
 
 [[package]]
 name = "quill-tui"
-version = "0.1.0"
+version = "0.1.0-dev"
 dependencies = [
  "quill-core",
  "ratatui",
@@ -1695,7 +1695,7 @@ dependencies = [
 
 [[package]]
 name = "quill-web"
-version = "0.1.0"
+version = "0.1.0-dev"
 dependencies = [
  "js-sys",
  "quill-core",
@@ -1706,7 +1706,7 @@ dependencies = [
 
 [[package]]
 name = "quill-win32"
-version = "0.1.0"
+version = "0.1.0-dev"
 dependencies = [
  "embed-resource",
  "quill-core",

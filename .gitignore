@@ -12,3 +12,6 @@
 ui_web/dist/
 ui_web/.smoke/
 ui_web/node_modules/
+
+# What running a script's tests leaves behind.
+__pycache__/

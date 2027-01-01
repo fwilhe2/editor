@@ -74,6 +74,10 @@ jobs:
         env:
           SHELLCHECK_OPTS: -S warning
       - run: git ls-files '*.sh' | xargs shellcheck -S warning
+      - name: The release scripts' own tests
+        run: |
+          .github/scripts/reruns-test.py
+          scripts/release-notes-test.py
 
   fmt:
     # Formatting compiles nothing, so this is the whole workspace, GTK shell included.

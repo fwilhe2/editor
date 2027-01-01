@@ -49,7 +49,8 @@ scripts/bootstrap.py --check quill     # must print: no trace of 'quill'
 ```
 
 It rewrites every tracked text file (Cargo.lock included) and renames the files named for the
-application ID. It leaves three files alone because they describe the template — this one, the
+application ID. It also empties `CHANGELOG.md`: the template's release notes are
+not yours. It leaves three files alone because they describe the template — this one, the
 script itself, and `.claude/skills/bootstrap/SKILL.md`. Delete all three once you are done (step 9).
 
 ## 2. Licence and authorship
@@ -150,6 +151,8 @@ file of the shell you removed.
   `ui_mac/data/icon.png` from it (the commands are in `app.rc` and `doc/shells/mac.md`).
 - File types: the `.desktop` file's `MimeType=`, the Info.plist's `CFBundleDocumentTypes`
   (`ui_mac/src/plist.rs`), the browser's `accept=`, the Win32 open dialog's filter.
+- The version: main starts at `0.1.0-dev` (`scripts/set-version.sh 0.1.0-dev` if the template has
+  moved on), and the first release is that number (`doc/releasing.md`).
 - The README: rewrite it for your application. Keep the "Why" if it still is why.
 
 ## 9. Finish
