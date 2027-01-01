@@ -6,7 +6,7 @@
 //!
 //! GNOME's convention is a header bar with a *primary menu* behind ☰ rather than a menu bar,
 //! with the actions also on accelerators. Both are built from the tables here, and the tests
-//! below check every [`Command`] is in the menu and has a GAction name — so a verb added to the
+//! below check every [`Command`] is in the menu and has a `GAction` name — so a verb added to the
 //! core cannot be forgotten in this window. The accelerators are GNOME's own (Ctrl+Shift+Z for
 //! Redo, not the Ctrl+Y Windows uses): a key is a platform convention, a verb is not.
 
@@ -28,7 +28,7 @@ pub const SECTIONS: [&[Command]; 5] = [
     &[Command::About, Command::Close],
 ];
 
-/// The GAction a command is, on the window: `win.<this>`. A command's ID with its dot made a
+/// The `GAction` a command is, on the window: `win.<this>`. A command's ID with its dot made a
 /// dash, since the part of a detailed action name before the first dot is the action group.
 pub fn action(command: Command) -> String {
     command.id().replace('.', "-")

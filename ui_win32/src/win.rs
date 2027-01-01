@@ -25,18 +25,47 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use quill_core::{App, Command, Observer, Search};
-use windows::Win32::Foundation::*;
+use windows::Win32::Foundation::{HANDLE, HGLOBAL, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
-use windows::Win32::Graphics::Gdi::*;
-use windows::Win32::System::DataExchange::*;
+use windows::Win32::Graphics::Gdi::{
+    BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject,
+    EndPaint, InvalidateRect, PAINTSTRUCT, SRCCOPY, SelectObject, UpdateWindow,
+};
+use windows::Win32::System::DataExchange::{
+    CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, SetClipboardData,
+};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::System::Memory::*;
+use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock};
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
-use windows::Win32::UI::Controls::Dialogs::*;
+use windows::Win32::UI::Controls::Dialogs::{
+    FINDMSGSTRING, FINDREPLACEW, FR_DIALOGTERM, FR_DOWN, FR_FINDNEXT, FR_HIDEMATCHCASE,
+    FR_HIDEWHOLEWORD, FindTextW, GetOpenFileNameW, GetSaveFileNameW, OFN_FILEMUSTEXIST,
+    OFN_OVERWRITEPROMPT, OFN_PATHMUSTEXIST, OPENFILENAMEW,
+};
 use windows::Win32::UI::Controls::SetScrollInfo;
-use windows::Win32::UI::HiDpi::*;
-use windows::Win32::UI::Input::KeyboardAndMouse::*;
-use windows::Win32::UI::WindowsAndMessaging::*;
+use windows::Win32::UI::HiDpi::{
+    DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForWindow, SetProcessDpiAwarenessContext,
+};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    GetKeyState, ReleaseCapture, SetCapture, SetFocus, VK_CONTROL, VK_MENU, VK_SHIFT,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    AppendMenuW, CREATESTRUCTW, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, CreateCaret, CreateMenu,
+    CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyCaret, DestroyWindow,
+    DispatchMessageW, EnableMenuItem, GWLP_USERDATA, GetClientRect, GetMessageW, GetScrollInfo,
+    GetWindowLongPtrW, HMENU, HideCaret, IDC_IBEAM, IDNO, IDYES, IsDialogMessageW, LoadCursorW,
+    LoadIconW, MB_ICONINFORMATION, MB_ICONWARNING, MB_OK, MB_YESNOCANCEL, MF_ENABLED, MF_GRAYED,
+    MF_POPUP, MF_SEPARATOR, MF_STRING, MSG, MessageBoxW, PostMessageW, PostQuitMessage,
+    RegisterClassW, RegisterWindowMessageW, SB_LINEDOWN, SB_LINEUP, SB_PAGEDOWN, SB_PAGEUP,
+    SB_THUMBPOSITION, SB_THUMBTRACK, SB_VERT, SCROLLBAR_COMMAND, SCROLLINFO, SIF_DISABLENOSCROLL,
+    SIF_PAGE, SIF_POS, SIF_RANGE, SIF_TRACKPOS, SPI_GETWHEELSCROLLLINES, SW_SHOW, SWP_NOACTIVATE,
+    SWP_NOZORDER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SetCaretPos, SetMenu, SetWindowLongPtrW,
+    SetWindowPos, SetWindowTextW, ShowCaret, ShowWindow, SystemParametersInfoW, TranslateMessage,
+    WINDOW_EX_STYLE, WM_APP, WM_CHAR, WM_CLOSE, WM_COMMAND, WM_CREATE, WM_DESTROY, WM_DPICHANGED,
+    WM_ERASEBKGND, WM_INITMENUPOPUP, WM_KEYDOWN, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCCREATE, WM_NCDESTROY, WM_PAINT, WM_SETFOCUS,
+    WM_SETTINGCHANGE, WM_SIZE, WM_VSCROLL, WNDCLASSW, WS_OVERLAPPEDWINDOW, WS_VSCROLL,
+};
 use windows::core::{BOOL, PCWSTR, w};
 
 use crate::gdi::{self, Fonts, Measurer, Status};
@@ -106,7 +135,7 @@ impl Window {
     fn client(hwnd: HWND) -> (i32, i32) {
         let mut rect = RECT::default();
         unsafe {
-            let _ = GetClientRect(hwnd, &mut rect);
+            let _ = GetClientRect(hwnd, &raw mut rect);
         }
         (rect.right - rect.left, rect.bottom - rect.top)
     }
@@ -177,7 +206,7 @@ impl Window {
             ..Default::default()
         };
         unsafe {
-            SetScrollInfo(hwnd, SB_VERT, &info, true);
+            SetScrollInfo(hwnd, SB_VERT, &raw const info, true);
             let _ = InvalidateRect(Some(hwnd), None, false);
         }
     }
@@ -190,7 +219,7 @@ impl Window {
     fn paint(&mut self, hwnd: HWND) {
         unsafe {
             let mut ps = PAINTSTRUCT::default();
-            let hdc = BeginPaint(hwnd, &mut ps);
+            let hdc = BeginPaint(hwnd, &raw mut ps);
             let (width, height) = Self::client(hwnd);
             // Into a memory bitmap and blitted once: drawing text straight onto the window
             // flickers on every keystroke.
@@ -210,7 +239,7 @@ impl Window {
             SelectObject(memory, previous);
             let _ = DeleteObject(bitmap.into());
             let _ = DeleteDC(memory);
-            let _ = EndPaint(hwnd, &ps);
+            let _ = EndPaint(hwnd, &raw const ps);
 
             // The system caret, where the core says the cursor is — or hidden when it is
             // scrolled away.
@@ -245,8 +274,8 @@ impl Window {
     }
 
     fn place(&mut self, hwnd: HWND, lparam: LPARAM, extend: bool) {
-        let x = (lparam.0 & 0xFFFF) as u16 as i16 as f32;
-        let y = ((lparam.0 >> 16) & 0xFFFF) as u16 as i16 as f32;
+        let x = f32::from((lparam.0 & 0xFFFF) as u16 as i16);
+        let y = f32::from(((lparam.0 >> 16) & 0xFFFF) as u16 as i16);
         self.with_frame(hwnd, |frame, g| {
             let (x, y) = (x - g.text_left as f32, y - g.text_top as f32);
             self.app.place_caret(frame, x, y, extend);
@@ -263,7 +292,7 @@ impl Window {
             let _ = DwmSetWindowAttribute(
                 hwnd,
                 DWMWA_USE_IMMERSIVE_DARK_MODE,
-                &flag as *const _ as *const c_void,
+                (&raw const flag).cast::<c_void>(),
                 std::mem::size_of::<BOOL>() as u32,
             );
         }
@@ -445,9 +474,9 @@ fn file_dialog(hwnd: HWND, save: bool, initial: &str) -> Option<std::path::PathB
     };
     let chosen = unsafe {
         if save {
-            GetSaveFileNameW(&mut dialog)
+            GetSaveFileNameW(&raw mut dialog)
         } else {
-            GetOpenFileNameW(&mut dialog)
+            GetOpenFileNameW(&raw mut dialog)
         }
     };
     if !chosen.as_bool() {
@@ -479,7 +508,7 @@ fn open_find(hwnd: HWND) {
             wFindWhatLen: w.find_text.len() as u16,
             ..Default::default()
         };
-        unsafe { FindTextW(&mut *w.find) }
+        unsafe { FindTextW(&raw mut *w.find) }
     });
     if let Some(dialog) = dialog {
         FIND.set(dialog.0 as isize);
@@ -523,7 +552,7 @@ fn set_clipboard(hwnd: HWND, text: &str) {
         }
         let _ = EmptyClipboard();
         if let Ok(memory) = GlobalAlloc(GMEM_MOVEABLE, units.len() * 2) {
-            let target = GlobalLock(memory) as *mut u16;
+            let target = GlobalLock(memory).cast::<u16>();
             if !target.is_null() {
                 std::ptr::copy_nonoverlapping(units.as_ptr(), target, units.len());
                 let _ = GlobalUnlock(memory);
@@ -572,7 +601,7 @@ fn build_menu() -> windows::core::Result<HMENU> {
                             MF_STRING,
                             usize::from(menu::id(*command)),
                             PCWSTR(text.as_ptr()),
-                        )?
+                        )?;
                     }
                 }
             }
@@ -595,8 +624,8 @@ fn prefers_dark() -> bool {
             w!("AppsUseLightTheme"),
             RRF_RT_REG_DWORD,
             None,
-            Some(&mut value as *mut _ as *mut c_void),
-            Some(&mut size),
+            Some((&raw mut value).cast::<c_void>()),
+            Some(&raw mut size),
         )
     };
     result.is_ok() && value == 0
@@ -606,9 +635,9 @@ fn prefers_dark() -> bool {
 fn modifiers() -> Modifiers {
     unsafe {
         Modifiers {
-            ctrl: GetKeyState(VK_CONTROL.0 as i32) < 0,
-            shift: GetKeyState(VK_SHIFT.0 as i32) < 0,
-            alt: GetKeyState(VK_MENU.0 as i32) < 0,
+            ctrl: GetKeyState(i32::from(VK_CONTROL.0)) < 0,
+            shift: GetKeyState(i32::from(VK_SHIFT.0)) < 0,
+            alt: GetKeyState(i32::from(VK_MENU.0)) < 0,
         }
     }
 }
@@ -619,7 +648,7 @@ fn wheel_lines() -> u32 {
         let _ = SystemParametersInfoW(
             SPI_GETWHEELSCROLLLINES,
             0,
-            Some(&mut lines as *mut _ as *mut c_void),
+            Some((&raw mut lines).cast::<c_void>()),
             SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
         );
     }
@@ -757,7 +786,7 @@ extern "system" fn wndproc(hwnd: HWND, message: u32, wparam: WPARAM, lparam: LPA
                 LRESULT(0)
             }
             WM_MOUSEWHEEL => {
-                let delta = ((wparam.0 >> 16) & 0xFFFF) as u16 as i16 as i32;
+                let delta = i32::from(((wparam.0 >> 16) & 0xFFFF) as u16 as i16);
                 let rows = wheel_rows(delta, wheel_lines(), &mut window.wheel);
                 if rows != 0 {
                     window.with_frame(hwnd, |frame, _| window.app.scroll_by(frame, rows));
@@ -777,7 +806,7 @@ extern "system" fn wndproc(hwnd: HWND, message: u32, wparam: WPARAM, lparam: LPA
                             fMask: SIF_TRACKPOS,
                             ..Default::default()
                         };
-                        let _ = GetScrollInfo(hwnd, SB_VERT, &mut info);
+                        let _ = GetScrollInfo(hwnd, SB_VERT, &raw mut info);
                         window.app.scroll_to(info.nTrackPos.max(0) as u64);
                         None
                     }
@@ -845,7 +874,7 @@ pub fn run_window(app: Arc<App>) -> windows::core::Result<()> {
             lpszClassName: class_name,
             ..Default::default()
         };
-        if RegisterClassW(&class) == 0 {
+        if RegisterClassW(&raw const class) == 0 {
             return Err(windows::core::Error::from_thread());
         }
 
@@ -886,15 +915,17 @@ pub fn run_window(app: Arc<App>) -> windows::core::Result<()> {
         let _ = UpdateWindow(hwnd);
 
         let mut message = MSG::default();
-        while GetMessageW(&mut message, None, 0, 0).into() {
+        while GetMessageW(&raw mut message, None, 0, 0).into() {
             // The modeless Find dialog gets its own keys — Tab, Enter, Escape.
             let find = FIND.get();
-            if find != 0 && IsDialogMessageW(HWND(find as *mut c_void), &message).as_bool() {
+            if find != 0
+                && IsDialogMessageW(HWND(find as *mut c_void), &raw const message).as_bool()
+            {
                 continue;
             }
             // What turns WM_KEYDOWN into WM_CHAR. Without it nothing types.
-            let _ = TranslateMessage(&message);
-            DispatchMessageW(&message);
+            let _ = TranslateMessage(&raw const message);
+            DispatchMessageW(&raw const message);
         }
     }
     Ok(())

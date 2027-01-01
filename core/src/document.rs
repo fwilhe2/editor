@@ -15,6 +15,7 @@ pub struct Position {
 }
 
 impl Position {
+    #[must_use]
     pub fn new(line: u64, column: u64) -> Self {
         Position { line, column }
     }
@@ -34,6 +35,7 @@ pub struct Edit {
 }
 
 impl Edit {
+    #[must_use]
     pub fn inverse(&self) -> Edit {
         Edit {
             at: self.at,
@@ -43,6 +45,7 @@ impl Edit {
     }
 
     /// Where a caret belongs after this edit: just past what it inserted.
+    #[must_use]
     pub fn end(&self) -> usize {
         self.at + self.inserted.chars().count()
     }
@@ -55,6 +58,7 @@ pub struct Document {
 }
 
 impl Document {
+    #[must_use]
     pub fn new(text: &str) -> Self {
         Document {
             rope: Rope::from_str(text),
@@ -75,26 +79,31 @@ impl Document {
     }
 
     /// Characters in the document, line breaks included.
+    #[must_use]
     pub fn len(&self) -> usize {
         self.rope.len_chars()
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
     /// Lines in the document. Never zero: an empty document is one empty line, and a trailing
     /// newline starts a last, empty line — which is where a caret after it sits.
+    #[must_use]
     pub fn line_count(&self) -> usize {
         self.rope.len_lines()
     }
 
     /// The char offset at which `line` starts. Clamped to the last line.
+    #[must_use]
     pub fn line_start(&self, line: usize) -> usize {
         self.rope.line_to_char(line.min(self.line_count() - 1))
     }
 
     /// Characters on `line`, without its line break.
+    #[must_use]
     pub fn line_len(&self, line: usize) -> usize {
         let slice = self.rope.line(line.min(self.line_count() - 1));
         let len = slice.len_chars();
@@ -106,11 +115,13 @@ impl Document {
     }
 
     /// The char offset just before `line`'s break (or the document's end).
+    #[must_use]
     pub fn line_end(&self, line: usize) -> usize {
         self.line_start(line) + self.line_len(line)
     }
 
     /// `line`'s text, without its line break.
+    #[must_use]
     pub fn line_text(&self, line: usize) -> String {
         let start = self.line_start(line);
         self.rope
@@ -119,14 +130,17 @@ impl Document {
     }
 
     /// The line a char offset is on.
+    #[must_use]
     pub fn line_of(&self, offset: usize) -> usize {
         self.rope.char_to_line(offset.min(self.len()))
     }
 
+    #[must_use]
     pub fn char_at(&self, offset: usize) -> Option<char> {
         (offset < self.len()).then(|| self.rope.char(offset))
     }
 
+    #[must_use]
     pub fn slice(&self, start: usize, end: usize) -> String {
         let end = end.min(self.len());
         self.rope.slice(start.min(end)..end).to_string()
@@ -134,22 +148,26 @@ impl Document {
 
     /// The char offset of `position`, after clamping it into the document — so a caller may pass
     /// a sloppy coordinate (line 99, column 99) and get the nearest real one.
+    #[must_use]
     pub fn offset(&self, position: Position) -> usize {
         let line = (position.line as usize).min(self.line_count() - 1);
         self.line_start(line) + (position.column as usize).min(self.line_len(line))
     }
 
+    #[must_use]
     pub fn position(&self, offset: usize) -> Position {
         let offset = offset.min(self.len());
         let line = self.rope.char_to_line(offset);
         Position::new(line as u64, (offset - self.rope.line_to_char(line)) as u64)
     }
 
+    #[must_use]
     pub fn clamp(&self, position: Position) -> Position {
         self.position(self.offset(position))
     }
 
     /// The whole text. For saving and for tests — rendering goes through `App::view`.
+    #[must_use]
     pub fn text(&self) -> String {
         self.rope.to_string()
     }

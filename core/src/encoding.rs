@@ -32,6 +32,7 @@ pub enum LineEnding {
 }
 
 impl LineEnding {
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             LineEnding::Lf => "LF",

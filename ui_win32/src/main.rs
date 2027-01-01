@@ -9,7 +9,7 @@
 //! Visual C++ redistributable: it links system DLLs only, and `.cargo/config.toml` links the C
 //! runtime statically. `artifacts.yml` reads the import table back on `windows-latest` and fails
 //! if anything else appears. (`doc/decisions/0001-win32-shell.md` is why Win32 rather than
-//! WinUI.)
+//! `WinUI`.)
 //!
 //! **And half of it tests on Linux.** The command line, the menus as data, the keys, the theme
 //! and the window's geometry are portable modules; only `gdi.rs` and `win.rs` need Windows, and
@@ -17,15 +17,16 @@
 
 // A GUI application, not a console one, or Explorer opens a console window behind it.
 #![cfg_attr(windows, windows_subsystem = "windows")]
+#![allow(unsafe_code, reason = "every Win32 call is one")]
 
 mod args;
 // Off Windows nothing calls into these, so their functions read as dead code — but their tests
 // are the reason the crate builds there at all.
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(windows), allow(dead_code, reason = "only the window calls it"))]
 mod keymap;
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(windows), allow(dead_code, reason = "only the window calls it"))]
 mod menu;
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(windows), allow(dead_code, reason = "only the window calls it"))]
 mod theme;
 
 #[cfg(windows)]

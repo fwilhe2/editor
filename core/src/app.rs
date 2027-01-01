@@ -78,6 +78,7 @@ impl Default for App {
 
 impl App {
     /// An empty, untitled document.
+    #[must_use]
     pub fn new() -> App {
         App {
             state: RwLock::new(State::default()),

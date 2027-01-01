@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Florian Wilhelm <fwilhelm.wgt+github@gmail.com>
+#
+# SPDX-License-Identifier: MIT
+
+# Names a doc comment writes as prose, which `doc_markdown` would otherwise want in backticks as if
+# they were identifiers. `..` keeps clippy's own list.
+doc-valid-idents = ["..", "AppKit", "TextEdit"]

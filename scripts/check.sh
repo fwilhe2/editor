@@ -13,7 +13,7 @@
 # operating systems, and are not attempted here.
 
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
 
 crates=(-p quill-core -p quill-cli -p quill-tui -p quill-web -p quill-win32 -p quill-mac)
 ran=()

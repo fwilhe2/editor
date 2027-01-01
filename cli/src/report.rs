@@ -63,6 +63,10 @@ pub enum Format {
 
 /// Where the document is after a command — the report every command but the readers prints.
 #[derive(Debug, Serialize)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each is a field of the JSON report, not a state of this program"
+)]
 pub struct State {
     pub path: String,
     /// What a window's title bar would call the document.

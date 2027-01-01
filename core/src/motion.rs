@@ -55,6 +55,7 @@ impl Motion {
     ];
 
     /// The name the CLI takes and prints (`quill move FILE word-right`).
+    #[must_use]
     pub fn name(self) -> &'static str {
         match self {
             Motion::Left => "left",
@@ -72,6 +73,7 @@ impl Motion {
         }
     }
 
+    #[must_use]
     pub fn from_name(name: &str) -> Option<Motion> {
         Motion::ALL.into_iter().find(|m| m.name() == name)
     }

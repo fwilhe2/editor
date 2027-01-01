@@ -255,11 +255,12 @@ impl Shell {
             out.push('\n');
         }
         let dirty = if self.app.is_dirty() { " •" } else { "" };
-        out.push_str(&format!(
-            "--- {}{dirty} {}\n",
-            self.app.title(),
-            self.status
-        ));
+        out.push_str("--- ");
+        out.push_str(&self.app.title());
+        out.push_str(dirty);
+        out.push(' ');
+        out.push_str(&self.status);
+        out.push('\n');
         out
     }
 }

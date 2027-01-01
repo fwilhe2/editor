@@ -484,9 +484,8 @@ impl Ui {
 
     async fn load(self: Rc<Self>, file: web_sys::File) {
         let name = file.name();
-        let buffer = match JsFuture::from(file.array_buffer()).await {
-            Ok(buffer) => buffer,
-            Err(_) => return self.say(format!("Could not read {name}")),
+        let Ok(buffer) = JsFuture::from(file.array_buffer()).await else {
+            return self.say(format!("Could not read {name}"));
         };
         let bytes = js_sys::Uint8Array::new(&buffer).to_vec();
         match self.app.open_bytes(Some(&name), &bytes) {
@@ -661,7 +660,7 @@ fn wire_pointer(ui: &Rc<Ui>) -> Result<(), JsValue> {
     })?;
     let up = ui.clone();
     listen(&window, "mouseup", move |_: MouseEvent| {
-        up.dragging.set(false)
+        up.dragging.set(false);
     })?;
 
     let wheel = ui.clone();
@@ -701,7 +700,7 @@ fn wire_toolbar(ui: &Rc<Ui>) -> Result<(), JsValue> {
     let palette = ui.clone();
     let button: HtmlElement = element(&ui.dom.document, "palette-button")?;
     listen(&button, "click", move |_: MouseEvent| {
-        palette.open_palette()
+        palette.open_palette();
     })
 }
 

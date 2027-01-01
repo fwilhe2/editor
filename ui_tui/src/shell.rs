@@ -435,7 +435,7 @@ impl Shell {
         frame.render_widget(self.hint_line(), hint);
 
         if let Mode::Palette { query, selected } = &self.mode {
-            self.draw_palette(frame, text, query, *selected);
+            Self::draw_palette(frame, text, query, *selected);
         } else if let Mode::Prompt { input, kind } = &self.mode {
             let x = hint.x + kind.label().len() as u16 + 2 + input.chars().count() as u16;
             frame.set_cursor_position((x.min(hint.right().saturating_sub(1)), hint.y));
@@ -490,7 +490,7 @@ impl Shell {
         Paragraph::new(Line::from(spans))
     }
 
-    fn draw_palette(&self, frame: &mut ratatui::Frame, over: Rect, query: &str, selected: usize) {
+    fn draw_palette(frame: &mut ratatui::Frame, over: Rect, query: &str, selected: usize) {
         let matches = Self::matches(query);
         let width = over.width.min(60);
         let height = (matches.len() as u16 + 2).min(over.height);

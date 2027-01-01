@@ -51,7 +51,7 @@ pub use view::{Caret, Frame, Row, Scroll, Selection, View};
 pub const APP_NAME: &str = "Quill";
 
 /// The reverse-DNS application ID: GTK's application ID, the `.desktop` file's name, the
-/// macOS bundle identifier, the Windows AppUserModelID.
+/// macOS bundle identifier, the Windows `AppUserModelID`.
 pub const APP_ID: &str = "io.github.fwilhe2.Quill";
 
 /// What a document that has never been saved is called.

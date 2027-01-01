@@ -95,6 +95,11 @@ ui_web/build.sh debug && ui_web/smoke.sh debug
 
 ## Conventions
 
+- **Clippy's pedantic group is on** (`Cargo.toml`, `[workspace.lints]`). The lints allowed under it
+  are the ones the tree is not clean of: that list only shrinks. An exception is an `#[expect]` with
+  a `reason`, or an `#[allow]` where it holds only on some platforms.
+- **`unsafe` is denied** outside `ui_win32` and `ui_mac`, which allow it with a reason because their
+  platforms' APIs demand it. New blocks say why they are sound in a `// SAFETY:` comment.
 - `ponytail:` comments mark a deliberate shortcut with a known ceiling and the way past it. Read the
   reason before "fixing" one.
 - Comments say *why*, in full sentences; the doc comment on a module is its design note.

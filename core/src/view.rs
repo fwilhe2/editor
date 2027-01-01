@@ -39,6 +39,7 @@ impl<'a> Frame<'a> {
     }
 
     /// A frame of `width` columns and `rows` rows, measured with [`crate::layout::Fixed`].
+    #[must_use]
     pub fn fixed(width: u32, rows: u32) -> Frame<'static> {
         Frame {
             width: width as f32,
@@ -48,6 +49,7 @@ impl<'a> Frame<'a> {
     }
 
     /// How many whole rows fit — never zero, so a frame not yet measured still moves a caret.
+    #[must_use]
     pub fn rows(&self) -> u64 {
         let height = self.metrics.line_height();
         if height > 0.0 && self.height > 0.0 {

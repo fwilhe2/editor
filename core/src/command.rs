@@ -69,6 +69,7 @@ impl Command {
 
     /// A stable identifier: what a palette searches, what a web page's buttons carry, what the
     /// CLI's `quill commands` prints.
+    #[must_use]
     pub fn id(self) -> &'static str {
         match self {
             Command::New => "file.new",
@@ -91,6 +92,7 @@ impl Command {
 
     /// The menu item's label, without a mnemonic or an ellipsis — a shell adds those by its
     /// own platform's rules ([`Command::asks`] says whether an ellipsis belongs).
+    #[must_use]
     pub fn label(self) -> &'static str {
         match self {
             Command::New => "New",
@@ -112,6 +114,7 @@ impl Command {
     }
 
     /// One sentence about what it does, for a palette row or a tooltip.
+    #[must_use]
     pub fn summary(self) -> &'static str {
         match self {
             Command::New => "Start an empty document",
@@ -132,6 +135,7 @@ impl Command {
         }
     }
 
+    #[must_use]
     pub fn menu(self) -> Menu {
         match self {
             Command::New | Command::Open | Command::Save | Command::SaveAs | Command::Close => {
@@ -144,10 +148,12 @@ impl Command {
 
     /// Whether choosing it asks for more before acting — the menu label then ends in an
     /// ellipsis, on every platform that has the convention.
+    #[must_use]
     pub fn asks(self) -> bool {
         matches!(self, Command::Open | Command::SaveAs | Command::Find)
     }
 
+    #[must_use]
     pub fn from_id(id: &str) -> Option<Command> {
         Command::ALL.into_iter().find(|c| c.id() == id)
     }
@@ -158,6 +164,7 @@ impl Command {
 /// at a word's start score more.
 ///
 /// In the core because two shells with a palette must rank a query the same way.
+#[must_use]
 pub fn score(query: &str, text: &str) -> Option<u32> {
     let query: Vec<char> = query
         .to_lowercase()

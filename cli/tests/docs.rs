@@ -56,7 +56,7 @@ fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
             ) {
                 sources(&path, out);
             }
-        } else if name.ends_with(".md") || name.ends_with(".rs") {
+        } else if path.extension().is_some_and(|e| e == "md" || e == "rs") {
             out.push(path);
         }
     }

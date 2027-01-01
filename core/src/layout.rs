@@ -82,6 +82,7 @@ pub const TAB_SPACES: usize = 4;
 /// In the core because it is a decision every shell must make *identically* to the measuring
 /// half: a shell measures [`printable`] text and draws the same string, which is the rule that
 /// keeps the caret where the ink is.
+#[must_use]
 pub fn shown(c: char) -> std::borrow::Cow<'static, str> {
     match c {
         '\t' => " ".repeat(TAB_SPACES).into(),
@@ -98,6 +99,7 @@ pub fn shown(c: char) -> std::borrow::Cow<'static, str> {
 /// each original character starts — plus one more, the result's length. So character `i` of
 /// `text` is drawn as `printed[starts[i]..starts[i + 1]]`, which is how a shell measuring the
 /// printed string maps its advances back onto the document's characters.
+#[must_use]
 pub fn printable(text: &str) -> (String, Vec<usize>) {
     let mut out = String::with_capacity(text.len());
     let mut starts = Vec::with_capacity(text.len() + 1);
@@ -130,19 +132,23 @@ pub struct LineLayout {
 }
 
 impl LineLayout {
+    #[must_use]
     pub fn rows(&self) -> &[Span] {
         &self.rows
     }
 
+    #[must_use]
     pub fn row_height(&self) -> f32 {
         self.row_height
     }
 
     /// Characters in the line.
+    #[must_use]
     pub fn len(&self) -> usize {
         self.xs.len() - 1
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
@@ -152,6 +158,7 @@ impl LineLayout {
     /// At a soft break an offset is both the end of one row and the start of the next; it is
     /// drawn on **the later row**, where a caret walking off the end of a wrapped row is expected
     /// to reappear. The line's last offset has no later row and stays on the last.
+    #[must_use]
     pub fn row_of(&self, offset: usize) -> usize {
         let offset = offset.min(self.len());
         self.rows
@@ -161,6 +168,7 @@ impl LineLayout {
     }
 
     /// A caret offset's x, relative to the start of its row.
+    #[must_use]
     pub fn x_of(&self, offset: usize) -> f32 {
         let offset = offset.min(self.len());
         let row = self.rows[self.row_of(offset)];
@@ -170,6 +178,7 @@ impl LineLayout {
     /// The x of `offset` measured from the start of `row`, whichever row the offset is drawn on —
     /// what a selection's edge needs at a soft break, where [`LineLayout::x_of`] would answer
     /// for the later row.
+    #[must_use]
     pub fn x_in_row(&self, row: usize, offset: usize) -> f32 {
         let span = self.rows[row];
         self.xs[offset.clamp(span.start, span.end)] - self.xs[span.start]
@@ -181,6 +190,7 @@ impl LineLayout {
     /// Nearest rather than "the character under x", because a caret goes *between* characters.
     /// On a row that ends in a soft break the row's own end is excluded: that offset is drawn on
     /// the next row, so clicking far right of a wrapped row lands before its trailing space.
+    #[must_use]
     pub fn offset_at(&self, row: usize, x: f32) -> usize {
         let span = self.rows[row.min(self.rows.len() - 1)];
         let last = if row + 1 < self.rows.len() && span.end > span.start {
@@ -199,6 +209,7 @@ impl LineLayout {
     }
 
     /// The width of a row, trailing spaces included.
+    #[must_use]
     pub fn row_width(&self, row: usize) -> f32 {
         let span = self.rows[row];
         self.xs[span.end] - self.xs[span.start]

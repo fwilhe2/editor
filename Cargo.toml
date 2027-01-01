@@ -107,6 +107,29 @@ objc2-core-foundation = { version = "0.3", default-features = false }
 objc2-core-graphics = { version = "0.3", default-features = false }
 objc2-core-text = { version = "0.3", default-features = false }
 
+# A crate takes these with `[lints] workspace = true`, and CI runs clippy with warnings as errors.
+# The group goes first so that the lines after it can answer it.
+[workspace.lints.rust]
+# Only where a platform's API demands it: a crate that needs `unsafe` allows this with a reason.
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+allow_attributes_without_reason = "warn"
+# The tree is not clean of these. A line goes in the commit that fixes its lint; none is added.
+# The casts are pixel and column arithmetic, where `as`'s saturation is what is meant.
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+match_same_arms = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+needless_pass_by_value = "allow"
+similar_names = "allow"
+too_many_lines = "allow"
+unnecessary_wraps = "allow"
+
 [profile.release]
 # Small binaries are a feature of a native app; `artifacts.yml` records every size.
 lto = "thin"

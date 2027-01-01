@@ -35,8 +35,7 @@ impl CanvasMetrics {
         match &self.canvas {
             Some(canvas) => canvas
                 .measure_text(text)
-                .map(|m| m.width() as f32)
-                .unwrap_or(FALLBACK_ADVANCE),
+                .map_or(FALLBACK_ADVANCE, |m| m.width() as f32),
             None => FALLBACK_ADVANCE * text.chars().count() as f32,
         }
     }

@@ -15,7 +15,14 @@
 use quill_core::layout::{Metrics, shown};
 use quill_core::{App, Frame, View};
 use windows::Win32::Foundation::{RECT, SIZE};
-use windows::Win32::Graphics::Gdi::*;
+use windows::Win32::Graphics::Gdi::{
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CLEARTYPE_QUALITY, CreateCompatibleDC, CreateDIBSection,
+    CreateFontIndirectW, CreateSolidBrush, DEFAULT_CHARSET, DIB_RGB_COLORS, DT_END_ELLIPSIS,
+    DT_LEFT, DT_NOPREFIX, DT_RIGHT, DT_SINGLELINE, DT_VCENTER, DeleteDC, DeleteObject, DrawTextW,
+    ETO_OPTIONS, ExtTextOutW, FF_MODERN, FF_SWISS, FIXED_PITCH, FW_NORMAL, FillRect, GdiFlush,
+    GetTextExtentExPointW, GetTextMetricsW, HDC, HFONT, HGDIOBJ, LOGFONTW, OUT_TT_PRECIS,
+    SelectObject, SetBkMode, SetTextColor, TEXTMETRICW, TRANSPARENT, VARIABLE_PITCH,
+};
 use windows::core::PCWSTR;
 
 use crate::theme::{Geometry, Rgb, Theme, geometry, scale};
@@ -46,7 +53,7 @@ impl Fonts {
             };
             let wide: Vec<u16> = face.encode_utf16().collect();
             font.lfFaceName[..wide.len()].copy_from_slice(&wide);
-            unsafe { CreateFontIndirectW(&font) }
+            unsafe { CreateFontIndirectW(&raw const font) }
         };
         Fonts {
             text: make("Consolas", FIXED_PITCH.0 | FF_MODERN.0),
@@ -76,7 +83,7 @@ impl GdiMetrics {
     pub fn new(hdc: HDC) -> GdiMetrics {
         let mut tm = TEXTMETRICW::default();
         unsafe {
-            let _ = GetTextMetricsW(hdc, &mut tm);
+            let _ = GetTextMetricsW(hdc, &raw mut tm);
         }
         GdiMetrics {
             hdc,
@@ -105,7 +112,7 @@ impl GdiMetrics {
                     0,
                     None,
                     Some(dx.as_mut_ptr()),
-                    &mut size,
+                    &raw mut size,
                 );
             }
         }
@@ -244,7 +251,7 @@ pub fn paint(
                 DrawTextW(
                     hdc,
                     &mut wide,
-                    &mut area,
+                    &raw mut area,
                     DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS | align,
                 );
             }
@@ -297,7 +304,7 @@ fn rect(left: i32, top: i32, right: i32, bottom: i32) -> RECT {
 unsafe fn fill(hdc: HDC, area: RECT, rgb: Rgb) {
     unsafe {
         let brush = CreateSolidBrush(color(rgb));
-        FillRect(hdc, &area, brush);
+        FillRect(hdc, &raw const area, brush);
         let _ = DeleteObject(brush.into());
     }
 }
@@ -334,8 +341,14 @@ pub fn render_to_bmp(app: &App, width: i32, height: i32, theme: &Theme) -> Vec<u
     unsafe {
         let hdc = CreateCompatibleDC(None);
         let mut bits = std::ptr::null_mut();
-        let Ok(bitmap) = CreateDIBSection(Some(hdc), &info, DIB_RGB_COLORS, &mut bits, None, 0)
-        else {
+        let Ok(bitmap) = CreateDIBSection(
+            Some(hdc),
+            &raw const info,
+            DIB_RGB_COLORS,
+            &raw mut bits,
+            None,
+            0,
+        ) else {
             let _ = DeleteDC(hdc);
             return out;
         };
@@ -354,7 +367,7 @@ pub fn render_to_bmp(app: &App, width: i32, height: i32, theme: &Theme) -> Vec<u
         out.extend_from_slice(&[0; 4]);
         out.extend_from_slice(&54u32.to_le_bytes());
         out.extend_from_slice(std::slice::from_raw_parts(
-            &header as *const _ as *const u8,
+            (&raw const header).cast::<u8>(),
             40,
         ));
         out.extend_from_slice(std::slice::from_raw_parts(bits as *const u8, size));

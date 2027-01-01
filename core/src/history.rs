@@ -41,6 +41,7 @@ struct Entry {
 
 impl History {
     /// A fresh history whose current state counts as saved — a document just read from a file.
+    #[must_use]
     pub fn saved() -> Self {
         History {
             saved: Some(0),
@@ -99,14 +100,17 @@ impl History {
         self.saved = Some(self.undo.len());
     }
 
+    #[must_use]
     pub fn is_dirty(&self) -> bool {
         self.saved != Some(self.undo.len())
     }
 
+    #[must_use]
     pub fn can_undo(&self) -> bool {
         !self.undo.is_empty()
     }
 
+    #[must_use]
     pub fn can_redo(&self) -> bool {
         !self.redo.is_empty()
     }

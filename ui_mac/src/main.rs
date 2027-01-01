@@ -15,18 +15,38 @@
 //! aarch64-apple-darwin` type-checks the AppKit half there too. It links and runs on the macOS
 //! runners in `artifacts.yml`, which draw frames with `--render-to` and bundle `Quill.app`.
 
+#![allow(unsafe_code, reason = "AppKit and CoreText are reached through it")]
+
 mod args;
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "only the AppKit half calls it")
+)]
 mod keys;
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "only the AppKit half calls it")
+)]
 mod menu;
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "only the AppKit half calls it")
+)]
 mod metrics;
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "only the AppKit half calls it")
+)]
 mod plist;
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "only the AppKit half calls it")
+)]
 mod png;
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "only the AppKit half calls it")
+)]
 mod theme;
 
 #[cfg(target_os = "macos")]
