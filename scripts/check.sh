@@ -72,6 +72,24 @@ else
     skip licences "cargo install cargo-deny"
 fi
 
+if command -v cargo-deny > /dev/null; then
+    gate advisories cargo deny --locked check advisories
+else
+    skip advisories "cargo install cargo-deny"
+fi
+
+if command -v cargo-shear > /dev/null; then
+    gate dependencies cargo shear
+else
+    skip dependencies "cargo install cargo-shear"
+fi
+
+if command -v actionlint > /dev/null; then
+    gate workflows env SHELLCHECK_OPTS="-S warning" actionlint
+else
+    skip workflows "no actionlint (github.com/rhysd/actionlint)"
+fi
+
 if command -v reuse > /dev/null; then
     gate reuse reuse lint
 elif command -v podman > /dev/null; then

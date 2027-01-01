@@ -45,8 +45,8 @@ Breaking one fails the build; know which test will tell you.
    `.rpm` and its lines in `artifacts.yml` (`cli/tests/packaging.rs`).
 5. **An untouched save returns the bytes read** (`core/src/encoding.rs`, `app.rs` tests).
 6. **The observer is called after the lock is dropped** (`an_observer_may_read_back_without_deadlocking`).
-7. **Formatting, clippy with `-D warnings`, rustdoc with `-D warnings`, REUSE, and `cargo deny`** —
-   all CI gates.
+7. **Formatting, clippy with `-D warnings`, rustdoc with `-D warnings`, REUSE, `cargo deny`
+   (advisories included), `cargo shear` and `actionlint`** — all CI gates.
 8. **The template renames cleanly** (`ci.yml`'s `bootstrap` job).
 9. **Every path the documentation names exists** — in every `.md` and every Rust comment
    (`cli/tests/docs.rs`). Rename or delete a file and the test lists who still points at it.

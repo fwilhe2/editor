@@ -2,12 +2,23 @@
 #
 # SPDX-License-Identifier: MIT
 
-# `cargo deny check licenses bans sources` — `ci.yml`'s `licences` job.
+# `cargo deny check licenses bans sources` is `ci.yml`'s `licences` job; `advisories` is
+# `deny.yml`'s, which also runs weekly.
 #
 # Every licence any dependency is under must be on this list, so a dependency that would change
 # what the shipped binaries may be redistributed under fails the build instead of arriving
 # quietly in a `cargo update`. The list is the permissive licences the current tree uses; widen
 # it deliberately, in the change that needs it, with the reason.
+
+[graph]
+all-features = true
+
+[advisories]
+# A vulnerability fails, and so does a yanked or newly unmaintained crate anywhere in the tree, so
+# each one is decided once and listed under `ignore` with the reason it stays.
+unmaintained = "all"
+yanked = "deny"
+ignore = []
 
 [licenses]
 allow = [

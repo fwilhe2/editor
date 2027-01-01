@@ -135,3 +135,7 @@ unnecessary_wraps = "allow"
 lto = "thin"
 codegen-units = 1
 strip = "symbols"
+
+[workspace.metadata.cargo-shear]
+# Named only to turn on a feature in a crate the code reaches as `libadwaita::gtk`.
+ignored = ["gtk4"]

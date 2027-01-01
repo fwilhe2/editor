@@ -12,9 +12,10 @@ checks and release artifacts cannot share a compile, and everything within one o
 
 | Workflow | Tier | Does |
 |---|---|---|
-| `ci.yml` | checks (debug) | `reuse`, `fmt`, `clippy`, `docs`, `build` (build + every test, incl. the parity and packaging ratchets and `examples/sample.sh`), `licences` (`cargo deny`), `bootstrap` (the template renamed, built and checked for traces) |
+| `ci.yml` | checks (debug) | `reuse`, `dependencies` (`cargo shear`: none unused), `workflows` (`actionlint` and `shellcheck`), `fmt`, `clippy`, `docs`, `build` (build + every test, incl. the parity and packaging ratchets and `examples/sample.sh`), `licences` (`cargo deny`), `bootstrap` (the template renamed, built and checked for traces) |
 | `shells.yml` | checks (debug) | `gtk` (test, clippy, docs — the only job with GTK installed), `win32-from-linux` and `mac-from-linux` (check, clippy and docs for the Windows and Apple targets, **on Linux**) |
 | `artifacts.yml` | artifacts (release) | `linux` (three binaries → GTK frames twice → `.deb` + `.rpm`), `windows` (tests incl. `cfg(windows)` → `.exe` → import table, stack, version, icon, manifest → frames twice), `macos` on 15 and 26 (tests → both slices → frames twice → `Quill.app`, its checks, a DMG), `wasm` (bundle → jsdom smoke → upload) |
+| `deny.yml` | checks, and weekly | RustSec advisories, yanked and unmaintained crates against `Cargo.lock`: an advisory published today fails a lockfile that has not changed |
 | `dependabot-toolchain.yml` | automation | merges Dependabot's pull request for a new Rust once every check on it has passed |
 
 ## Why the shells are checked from Linux
@@ -65,6 +66,8 @@ access token on this repository only, with *Contents: read and write* and nothin
   no `cargo deb -p … --no-build` and `cargo generate-rpm -p …` line.
 - **Every action is pinned by commit**, with the tag in a comment. A tag can be moved; a commit
   cannot.
+- **Every workflow starts from `permissions: contents: read`**, and a job that needs more says so
+  itself. Every job has a `timeout-minutes`, since a hung one otherwise holds its runner for six hours.
 - **`--locked` everywhere.** `Cargo.lock` is committed, and a build that quietly updates it is a
   build of something other than the commit.
 - **The `wasm-bindgen` CLI version comes from `Cargo.lock`**, not from a pin in the workflow.

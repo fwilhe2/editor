@@ -16,6 +16,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # A superseded pull-request run has no reason to finish. `main` is exempt: its runs are the record
 # that a commit on the default branch was green.
 concurrency:
@@ -31,13 +34,51 @@ env:
 jobs:
   reuse:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
 
+  dependencies:
+    # A dependency no code uses is compiled into every binary for nothing.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+        with:
+          tool: cargo-shear@1.14.1
+      - run: cargo shear
+
+  workflows:
+    # A broken expression or `needs:` in a workflow otherwise shows only when its run fails.
+    # Shellcheck's notes stay quiet: the `run:` blocks quote backticks on purpose.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install actionlint
+        # install-action does not carry it, and it is no crate.
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          name="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 5 --retry-all-errors -O "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/$name"
+          echo "$ACTIONLINT_SHA256  $name" | sha256sum --check
+          mkdir actionlint
+          tar -xzf "$name" -C actionlint actionlint
+          echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
+      - run: actionlint
+        env:
+          SHELLCHECK_OPTS: -S warning
+      - run: git ls-files '*.sh' | xargs shellcheck -S warning
+
   fmt:
     # Formatting compiles nothing, so this is the whole workspace, GTK shell included.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: cargo fmt --all --check
@@ -45,6 +86,7 @@ jobs:
   clippy:
     # Warnings are errors: the only setting that keeps a lint list at zero.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup toolchain install --no-self-update
@@ -61,6 +103,7 @@ jobs:
     # The doc comments are the design record; a link in one that no longer resolves is a broken
     # reference, not a cosmetic warning.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       RUSTDOCFLAGS: -D warnings
     steps:
@@ -74,6 +117,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup toolchain install --no-self-update
@@ -92,9 +136,10 @@ jobs:
   licences:
     # Every dependency's licence against `deny.toml`'s allow-list, and every source a registry.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
+      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
         with:
           tool: cargo-deny
       - run: cargo deny --locked check licenses bans sources
@@ -105,6 +150,7 @@ jobs:
     # no trace of the old one left (doc/bootstrap.md). A promise nothing runs is a promise that
     # rots.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup toolchain install --no-self-update
