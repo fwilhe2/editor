@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Florian Wilhelm <fwilhelm.wgt+github@gmail.com>
+#
+# SPDX-License-Identifier: MIT
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,js,css,html,json,xml}]
+indent_size = 2
+
+# `ui_mac/src/plist.rs` holds an Info.plist, which Apple's tools indent with tabs.
+[ui_mac/src/plist.rs]
+indent_style = unset
+
+[*.md]
+indent_size = unset
+max_line_length = 100

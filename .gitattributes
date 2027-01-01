@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Florian Wilhelm <fwilhelm.wgt+github@gmail.com>
+#
+# SPDX-License-Identifier: MIT
+
+# The same bytes on every machine. Git on Windows otherwise checks out CRLF, and a test that
+# compares bytes, a script bash runs and a file compiled in with `include_str!` all differ there.
+* text=auto eol=lf

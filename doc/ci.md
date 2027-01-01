@@ -68,6 +68,8 @@ access token on this repository only, with *Contents: read and write* and nothin
   cannot.
 - **Every workflow starts from `permissions: contents: read`**, and a job that needs more says so
   itself. Every job has a `timeout-minutes`, since a hung one otherwise holds its runner for six hours.
+- **Line endings are LF everywhere** (`.gitattributes`), or a Windows runner checks out CRLF and
+  whatever reads a file's bytes differs there.
 - **`--locked` everywhere.** `Cargo.lock` is committed, and a build that quietly updates it is a
   build of something other than the commit.
 - **The `wasm-bindgen` CLI version comes from `Cargo.lock`**, not from a pin in the workflow.
