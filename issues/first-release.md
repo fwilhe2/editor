@@ -13,7 +13,7 @@ scripts have tests; the workflow itself can only be tried by running it.
 
 ## To do
 
-- [ ] A dry run passes (Actions → Release, `dry_run`).
+- [x] A dry run passes (run 53132340999, 2027-01-01).
 - [ ] The owner sets the `PUSH_TOKEN` Dependabot secret (`doc/ci.md`, "The one secret"), without which
       Dependabot's pull requests wait for a person.
 - [ ] The owner turns on private vulnerability reporting (Settings ▸ Advanced Security), or the link in
