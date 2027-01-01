@@ -188,3 +188,18 @@ fn the_release_notes_link_every_package() {
         );
     }
 }
+
+/// Main's `-dev` is no version rpm takes, and sorts after the release in dpkg: every package is
+/// given `$PKG_VERSION`, where it is `~dev`.
+#[test]
+fn a_dev_build_is_packaged_as_one() {
+    let packages = WORKFLOW.lines().map(str::trim).filter(|line| {
+        line.starts_with("cargo deb -p") || line.starts_with("cargo generate-rpm -p")
+    });
+    let mut count = 0;
+    for line in packages {
+        assert!(line.contains("$PKG_VERSION"), "{line}");
+        count += 1;
+    }
+    assert_eq!(count, 2 * PACKAGED.len());
+}
