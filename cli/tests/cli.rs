@@ -208,6 +208,16 @@ fn export_and_import_are_the_bytes_save_would_write() {
     assert_eq!(ok(&["export", s(&file)]), "from\r\nelsewhere\r\n");
 }
 
+/// What a release holds each binary to (`.github/scripts/check-version.sh`).
+#[test]
+fn the_version_names_the_build() {
+    let said = ok(&["--version"]);
+    assert_eq!(
+        said.trim_end(),
+        format!("quill {}", quill_core::build_info::DESCRIPTION)
+    );
+}
+
 #[test]
 fn commands_lists_every_menu_verb() {
     let listed = ok(&["commands"]);

@@ -43,6 +43,10 @@ fn main() -> std::process::ExitCode {
         Ok(args) => args,
         Err(message) => return fail(&format!("{message}\n\n{}", args::USAGE)),
     };
+    if args.version {
+        println!("quill-win32 {}", quill_core::build_info::DESCRIPTION);
+        return ExitCode::SUCCESS;
+    }
     let app = Arc::new(quill_core::App::new());
     if let Some(path) = &args.file {
         let result = if path.exists() {

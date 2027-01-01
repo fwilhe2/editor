@@ -73,6 +73,9 @@ access token on this repository only, with *Contents: read and write* and nothin
 - **The `wasm-bindgen` CLI version comes from `Cargo.lock`**, not from a pin in the workflow.
 - **A frame is checked for reproducibility, not for appearance.** Byte-identical twice, different
   in `--dark`. Whether it *looks* right is a person's, or a screenshot's (below).
+- **Every shipped binary is held to its commit**: `.github/scripts/check-version.sh` fails unless
+  `--version` says a release build of this version, from the commit checked out, out of a clean
+  tree. So no step before it may write into the checkout.
 - **The macOS bundle is checked as built**: `lipo` (both slices), `plutil -lint`, `codesign --verify
   --strict`, `otool -L` (only `/System` and `/usr/lib`), `vtool` (the deployment target), and `spctl`
   *rejecting* the ad-hoc signature — a check that flips the day a Developer ID is added.

@@ -32,7 +32,7 @@ use ratatui::crossterm::terminal::{
 
 use shell::{RedrawFlag, Shell};
 
-const USAGE: &str = "usage: quill-tui [FILE]
+const USAGE: &str = "usage: quill-tui [FILE] [--version]
 
 A FILE that does not exist yet is created on the first save.
 Ctrl+P lists every command; the bottom line shows the common ones.
@@ -43,6 +43,10 @@ fn main() -> ExitCode {
     let path = args.next();
     if matches!(path.as_deref(), Some("-h" | "--help")) {
         print!("{USAGE}");
+        return ExitCode::SUCCESS;
+    }
+    if matches!(path.as_deref(), Some("-V" | "--version")) {
+        println!("quill-tui {}", quill_core::build_info::DESCRIPTION);
         return ExitCode::SUCCESS;
     }
 

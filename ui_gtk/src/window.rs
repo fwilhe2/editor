@@ -315,6 +315,7 @@ impl Ui {
             .application_name(quill_core::APP_NAME)
             .application_icon(quill_core::APP_ID)
             .version(quill_core::VERSION)
+            .debug_info(quill_core::build_info::DESCRIPTION)
             .license_type(gtk::License::MitX11)
             .comments("A shared core with native shells")
             .build();

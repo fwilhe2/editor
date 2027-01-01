@@ -28,7 +28,7 @@ use report::{CommandRow, Format, Place, Report, Row, State};
 #[derive(Parser)]
 #[command(
     name = "quill",
-    version,
+    version = quill_core::build_info::DESCRIPTION,
     about = "Edit text files from the command line"
 )]
 struct Cli {

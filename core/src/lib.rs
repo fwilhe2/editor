@@ -23,6 +23,7 @@
 //! **Positions are 0-based here.** Only a user interface is 1-based, and the CLI converts in
 //! exactly one place (`cli/src/report.rs`).
 
+pub mod build_info;
 pub mod command;
 mod document;
 mod encoding;

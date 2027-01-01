@@ -66,6 +66,10 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if args.version {
+        println!("quill-mac {}", quill_core::build_info::DESCRIPTION);
+        return ExitCode::SUCCESS;
+    }
     if args.info_plist {
         print!("{}", plist::info_plist());
         return ExitCode::SUCCESS;

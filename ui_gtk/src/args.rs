@@ -18,6 +18,7 @@ pub const USAGE: &str = "usage: quill-gtk [FILE] [--render-to PNG] [--size WxH] 
   --render-to PNG  draw one frame of FILE into PNG and exit, with no display
   --size WxH       the frame's size in pixels (default 800x600)
   --dark           draw it with the dark palette
+  --version        which build this is, and exit
 ";
 
 #[derive(Debug, PartialEq)]
@@ -26,6 +27,7 @@ pub struct Args {
     pub render_to: Option<PathBuf>,
     pub size: (i32, i32),
     pub dark: bool,
+    pub version: bool,
 }
 
 pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Args, String> {
@@ -34,6 +36,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Args, String> {
         render_to: None,
         size: (800, 600),
         dark: false,
+        version: false,
     };
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
@@ -51,6 +54,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Args, String> {
                     .ok_or_else(|| format!("--size {size:?} is not WxH"))?;
             }
             "--dark" => parsed.dark = true,
+            "-V" | "--version" => parsed.version = true,
             flag if flag.starts_with('-') => return Err(format!("unknown option {flag}")),
             file if parsed.file.is_none() => parsed.file = Some(PathBuf::from(file)),
             extra => return Err(format!("one file at a time ({extra:?} is a second)")),
@@ -84,6 +88,7 @@ mod tests {
                 render_to: Some("f.png".into()),
                 size: (320, 200),
                 dark: true,
+                version: false,
             }
         );
     }
@@ -94,5 +99,11 @@ mod tests {
         assert!(args(&["--frobnicate"]).is_err());
         assert!(args(&["a", "b"]).is_err());
         assert!(args(&["--render-to"]).is_err());
+    }
+
+    #[test]
+    fn the_version_can_be_asked_for() {
+        assert!(args(&["--version"]).unwrap().version);
+        assert!(!args(&[]).unwrap().version);
     }
 }

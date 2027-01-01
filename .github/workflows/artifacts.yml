@@ -43,6 +43,13 @@ jobs:
       - name: Build every Linux binary, release
         run: cargo build --release --locked -p quill-cli -p quill-tui -p quill-gtk
 
+      # A release build of this version, from this commit, out of a clean tree.
+      - name: What the binaries say they are
+        shell: bash
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+          for bin in quill quill-tui quill-gtk; do .github/scripts/check-version.sh "$version" "target/release/$bin"; done
+
       - name: The GNOME window draws the same frame twice, with no display
         run: |
           examples/sample.sh "$RUNNER_TEMP/demo" > /dev/null
@@ -115,6 +122,13 @@ jobs:
 
       - name: Build the Windows shell, release
         run: cargo build --release --locked -p quill-win32
+
+      # A release build of this version, from this commit, out of a clean tree.
+      - name: What the binaries say they are
+        shell: bash
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+          for bin in quill-win32.exe; do .github/scripts/check-version.sh "$version" "target/release/$bin"; done
 
       - name: The executable depends on nothing Windows does not ship
         shell: pwsh
@@ -199,6 +213,13 @@ jobs:
         run: |
           cargo build --release --locked -p quill-mac -p quill-cli
           cargo build --release --locked -p quill-mac --target x86_64-apple-darwin
+
+      # A release build of this version, from this commit, out of a clean tree.
+      - name: What the binaries say they are
+        shell: bash
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+          for bin in quill quill-mac; do .github/scripts/check-version.sh "$version" "target/release/$bin"; done
 
       # CoreGraphics and CoreText draw into a bitmap with no window server.
       - name: The same frame twice, and a dark one

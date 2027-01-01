@@ -34,6 +34,11 @@ fn main() -> ExitCode {
         }
     };
 
+    if args.version {
+        println!("quill-gtk {}", quill_core::build_info::DESCRIPTION);
+        return ExitCode::SUCCESS;
+    }
+
     let app = Arc::new(App::new());
     if let Some(path) = &args.file {
         let result = if path.exists() {
