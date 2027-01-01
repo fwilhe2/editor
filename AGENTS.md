@@ -101,6 +101,7 @@ ui_web/build.sh debug && ui_web/smoke.sh debug
 - Every new file gets an SPDX header (`reuse annotate --copyright "…" --license MIT path`), or an
   entry in `REUSE.toml` if it cannot carry one.
 - Dependencies are declared once, in the workspace `Cargo.toml`, and each comes with a comment
-  saying why it is there. `--locked` in CI; there is no MSRV.
+  saying why it is there. `--locked` in CI; there is no MSRV. The
+  one supported Rust is `rust-toolchain.toml`'s, which Dependabot moves.
 - GitHub Actions are pinned by commit hash with the tag in a comment.
 - Commit or push only when asked.

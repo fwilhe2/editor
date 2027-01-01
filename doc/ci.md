@@ -15,6 +15,7 @@ checks and release artifacts cannot share a compile, and everything within one o
 | `ci.yml` | checks (debug) | `reuse`, `fmt`, `clippy`, `docs`, `build` (build + every test, incl. the parity and packaging ratchets and `examples/sample.sh`), `licences` (`cargo deny`), `bootstrap` (the template renamed, built and checked for traces) |
 | `shells.yml` | checks (debug) | `gtk` (test, clippy, docs — the only job with GTK installed), `win32-from-linux` and `mac-from-linux` (check, clippy and docs for the Windows and Apple targets, **on Linux**) |
 | `artifacts.yml` | artifacts (release) | `linux` (three binaries → GTK frames twice → `.deb` + `.rpm`), `windows` (tests incl. `cfg(windows)` → `.exe` → import table, stack, version, icon, manifest → frames twice), `macos` on 15 and 26 (tests → both slices → frames twice → `Quill.app`, its checks, a DMG), `wasm` (bundle → jsdom smoke → upload) |
+| `dependabot-toolchain.yml` | automation | merges Dependabot's pull request for a new Rust once every check on it has passed |
 
 ## Why the shells are checked from Linux
 
@@ -33,6 +34,25 @@ cargo clippy -p quill-mac --target aarch64-apple-darwin --all-targets -- -D warn
 `ci.yml`'s `docs` job documents the shells on the host, where every `cfg(windows)` item is compiled
 out — so a broken link in the window code is visible only to `shells.yml`'s target-specific `cargo
 doc`. grind had six of them before it noticed.
+
+## The toolchain is pinned
+
+`rust-toolchain.toml` names one Rust for every machine and every job, so a lint that fails in CI
+fails the same way on your desk. Dependabot proposes each new stable in a pull request, where its
+stricter lints fail instead of on main, and `dependabot-toolchain.yml` merges that pull request once
+every check has passed. One that stays open is fixed the week it comes: the pin is for
+reproducibility, never for staying on an old version.
+
+A job runs `rustup toolchain install` after its checkout, then `rustup target add` for a target: the
+first ignores `--target` once the toolchain is there.
+
+## The one secret
+
+A push or merge made with a workflow's own `GITHUB_TOKEN` starts no workflow, so what automation
+commits for Dependabot would never be checked. It uses `PUSH_TOKEN` instead: a fine-grained personal
+access token on this repository only, with *Contents: read and write* and nothing else, stored as a
+**Dependabot** secret (Settings ▸ Secrets and variables ▸ Dependabot, or `gh secret set PUSH_TOKEN
+--app dependabot`). Without it those pull requests wait for a person, and the failing job says so.
 
 ## Things that will bite if forgotten
 

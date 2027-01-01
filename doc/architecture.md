@@ -226,7 +226,9 @@ screenshot from Linux.)
 
 **Project**
 
-- An MSRV nothing checks is worse than none. This template has none: current stable.
+- An MSRV nothing checks is worse than none. This template has none: the one
+  supported Rust is `rust-toolchain.toml`'s, and Dependabot proposes each new stable. Unpinned, a
+  release with stricter lints turns main red without a commit.
 - CI jobs using `--workspace` break the day a crate needs system libraries; name the crates.
 - See `doc/ci.md` for the CI traps (cache budget, `cargo deb --no-build`, duplicate runs).
 

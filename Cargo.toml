@@ -26,8 +26,8 @@ publish = false
 # One version of each dependency for the whole workspace. A shell names `foo.workspace = true`
 # and never a version of its own, so two shells cannot drift onto two copies of one crate.
 #
-# There is no MSRV. The policy is "builds on current stable", which is what CI tests; a
-# stated-but-unchecked minimum is worse than none (doc/architecture.md, "Traps").
+# There is no MSRV: the one supported Rust is `rust-toolchain.toml`'s, a stated-but-unchecked
+# minimum being worse than none (doc/architecture.md, "Traps").
 [workspace.dependencies]
 quill-core = { path = "core" }
 

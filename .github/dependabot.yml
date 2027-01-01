@@ -31,6 +31,12 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
+  # rust-toolchain.toml: a new Rust's stricter lints fail on its pull request, not on main.
+  - package-ecosystem: "rust-toolchain"
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      time: '01:00'
   - package-ecosystem: "github-actions"
     directory: '/'
     schedule:

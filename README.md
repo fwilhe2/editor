@@ -167,7 +167,8 @@ You do not have to take all of it. Smaller ways in:
 
 ## Build and run
 
-Install a current stable Rust toolchain. The core, CLI, terminal shell, browser module, and portable
+Install [rustup](https://rustup.rs); the first `cargo` command installs the Rust that
+`rust-toolchain.toml` pins. The core, CLI, terminal shell, browser module, and portable
 parts of the Windows and macOS shells can be built on a typical Rust development machine:
 
 ```sh
