@@ -86,6 +86,7 @@ cargo test                                  # every crate that needs no system p
 cargo test -p quill-core                    # one crate
 cargo test -p quill-cli --test parity       # one test file
 scripts/check.sh                            # every gate CI has that this machine can run
+scripts/mutants.sh                          # which of your changes to the core no test notices
 cargo fmt --all
 cargo run -p quill-cli -- --help
 scripts/run.sh tui|gtk|web|win32            # build a shell and open the sample document in it

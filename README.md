@@ -120,6 +120,9 @@ faithful file saving.
   key maps.
 - **Platform-specific interfaces.** GTK/libadwaita, Win32/GDI, AppKit/CoreText, the browser DOM, and
   the terminal each use their platform's input and presentation APIs.
+- **Practices for working with agents.** Issues are files beside the code, recurring work is a skill, the
+  release notes decide the version, and rules a test can hold are held by one
+  ([what was taken from grind, and why](doc/decisions/0004-practices-from-grind.md)).
 - **Build and release coverage.** CI checks the Rust workspace, checks Windows and macOS targets
   from Linux, exercises the template rename, and builds platform packages and browser assets.
 
@@ -162,7 +165,9 @@ You do not have to take all of it. Smaller ways in:
 | `ui_win32/` | `quill-win32`: Windows interface built on Win32 and GDI |
 | `ui_mac/` | `quill-mac`: macOS interface built on AppKit and CoreText |
 | `examples/sample.sh` | Sample document assembled through CLI commands |
-| `scripts/` | Local checks, shell launchers, and the bootstrap script |
+| `scripts/` | Local checks, shell launchers, release and report scripts, and the bootstrap script |
+| `issues/` | What is to be done, one file each |
+| `.claude/skills/` | Recurring work written down for agents: issues, audits, releases, bootstrapping |
 | `doc/` | The tour, architecture, bootstrap guide, CI, shell conventions, and design decisions |
 
 ## Build and run
@@ -217,7 +222,8 @@ See [doc/cli-parity.md](doc/cli-parity.md) for the relationship between the core
 CI separates fast checks from release builds. It runs formatting, linting, documentation, tests,
 licence checks, and the bootstrap check. Dedicated jobs check Windows and macOS code for their
 target platforms; release jobs build Linux packages, a Windows executable, a macOS app and disk
-image, and the browser bundle. See [doc/ci.md](doc/ci.md) for exactly what each job verifies.
+image, and the browser bundle, which one workflow also publishes as a release
+([doc/releasing.md](doc/releasing.md)). See [doc/ci.md](doc/ci.md) for exactly what each job verifies.
 
 Known limitations are documented in each shell's guide. The macOS shell is built and exercised by
 CI, including headless frame rendering, but has not yet been used interactively on a Mac. The

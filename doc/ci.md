@@ -16,6 +16,7 @@ checks and release artifacts cannot share a compile, and everything within one o
 | `shells.yml` | checks (debug) | `gtk` (test, clippy, docs — the only job with GTK installed), `win32-from-linux` and `mac-from-linux` (check, clippy and docs for the Windows and Apple targets, **on Linux**) |
 | `artifacts.yml` | artifacts (release) | `linux` (three binaries → GTK frames twice → `.deb` + `.rpm`), `windows` (tests incl. `cfg(windows)` → `.exe` → import table, stack, version, icon, manifest → frames twice), `macos` on 15 and 26 (tests → both slices → frames twice → `Quill.app`, its checks, a DMG), `wasm` (bundle → jsdom smoke → upload) |
 | `deny.yml` | checks, and weekly | `cargo deny`: RustSec advisories, yanked and unmaintained crates, and where each comes from, against `Cargo.lock`: an advisory published today fails a lockfile that has not changed |
+| `reports.yml` | weekly, never a gate | the lines no test runs (`scripts/coverage.sh`), and the changes to the core no test notices (`scripts/mutants.sh`) |
 | `release.yml` | by hand | waits for main's checks, computes the version from `CHANGELOG.md`, tags it, builds `artifacts.yml` from the tag and publishes (`doc/releasing.md`); `dry_run` does all but publish |
 | `runner-retry.yml` | automation | runs a job again that no runner took, whose runner was lost or whose network failed (`.github/scripts/reruns.py`) |
 | `dependabot-third-party.yml` | automation | commits the regenerated licence list on Dependabot's branches (`doc/third-party.md`) |

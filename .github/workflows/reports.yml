@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 Florian Wilhelm <fwilhelm.wgt+github@gmail.com>
+#
+# SPDX-License-Identifier: MIT
+
+name: reports
+
+# What the tests do not see, into the run's summary: the lines none of them runs, and the changes
+# to the core none of them notices. Reports to read, never gates. Where a file is not run it wants a
+# test, where a change to it goes unnoticed a stronger one.
+
+on:
+  schedule:
+    - cron: '17 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install --no-self-update && rustup component add llvm-tools-preview
+      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+        with:
+          tool: cargo-llvm-cov
+      - run: |
+          { echo '## Coverage'; echo; scripts/coverage.sh; } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install --no-self-update
+      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+        with:
+          tool: cargo-mutants
+      - run: scripts/mutants.sh all -j 2 --shard ${{ matrix.shard }}/4
+      - name: Summary
+        run: |
+          {
+            echo '## Changes to the core no test noticed, part ${{ matrix.shard }} of 4'
+            echo '```'
+            cat target/mutants.out/missed.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

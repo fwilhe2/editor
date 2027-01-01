@@ -153,6 +153,8 @@ file of the shell you removed.
   (`ui_mac/src/plist.rs`), the browser's `accept=`, the Win32 open dialog's filter.
 - The version: main starts at `0.1.0-dev` (`scripts/set-version.sh 0.1.0-dev` if the template has
   moved on), and the first release is that number (`doc/releasing.md`).
+- On GitHub: turn on private vulnerability reporting, or change `SECURITY.md`; set the `PUSH_TOKEN`
+  secret if Dependabot's pull requests should finish themselves (`doc/ci.md`).
 - The README: rewrite it for your application. Keep the "Why" if it still is why.
 
 ## 9. Finish
