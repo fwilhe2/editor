@@ -2,13 +2,8 @@
 #
 # SPDX-License-Identifier: MIT
 
-# `cargo deny check licenses bans sources` is `ci.yml`'s `licences` job; `advisories` is
-# `deny.yml`'s, which also runs weekly.
-#
-# Every licence any dependency is under must be on this list, so a dependency that would change
-# what the shipped binaries may be redistributed under fails the build instead of arriving
-# quietly in a `cargo update`. The list is the permissive licences the current tree uses; widen
-# it deliberately, in the change that needs it, with the reason.
+# `cargo deny check advisories bans sources`, run by `deny.yml` on every push and weekly. Licences are
+# `cli/tests/third_party.rs`'s, so that there is one allow list (doc/third-party.md).
 
 [graph]
 all-features = true
@@ -19,16 +14,6 @@ all-features = true
 unmaintained = "all"
 yanked = "deny"
 ignore = []
-
-[licenses]
-allow = [
-    "MIT",
-    "Apache-2.0",
-    "Apache-2.0 WITH LLVM-exception",
-    "Unicode-3.0",
-    "Zlib",
-]
-confidence-threshold = 0.9
 
 [bans]
 # Two versions of one crate is a size cost, not a correctness one; `artifacts.yml` is where a

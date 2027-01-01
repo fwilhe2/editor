@@ -24,6 +24,10 @@ clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
+[dev-dependencies]
+# Reads REUSE.toml in `tests/third_party.rs`.
+toml.workspace = true
+
 # `cargo deb -p quill-cli --no-build` and `cargo generate-rpm -p cli` in `artifacts.yml`
 # package the binary that job's one release build produced. `cli/tests/packaging.rs` fails if
 # either block, or either line in the workflow, goes missing.

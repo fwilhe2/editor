@@ -32,6 +32,7 @@ pub mod history;
 pub mod layout;
 mod motion;
 mod session;
+pub mod third_party;
 mod view;
 
 mod app;

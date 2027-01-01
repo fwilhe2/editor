@@ -12,10 +12,11 @@ checks and release artifacts cannot share a compile, and everything within one o
 
 | Workflow | Tier | Does |
 |---|---|---|
-| `ci.yml` | checks (debug) | `reuse`, `dependencies` (`cargo shear`: none unused), `workflows` (`actionlint` and `shellcheck`), `fmt`, `clippy`, `docs`, `build` (build + every test, incl. the parity and packaging ratchets and `examples/sample.sh`), `licences` (`cargo deny`), `bootstrap` (the template renamed, built and checked for traces) |
+| `ci.yml` | checks (debug) | `reuse`, `dependencies` (`cargo shear`: none unused), `workflows` (`actionlint` and `shellcheck`), `fmt`, `clippy`, `docs`, `build` (build + every test, incl. the parity, packaging and licence ratchets and `examples/sample.sh`), `bootstrap` (the template renamed, built and checked for traces) |
 | `shells.yml` | checks (debug) | `gtk` (test, clippy, docs — the only job with GTK installed), `win32-from-linux` and `mac-from-linux` (check, clippy and docs for the Windows and Apple targets, **on Linux**) |
 | `artifacts.yml` | artifacts (release) | `linux` (three binaries → GTK frames twice → `.deb` + `.rpm`), `windows` (tests incl. `cfg(windows)` → `.exe` → import table, stack, version, icon, manifest → frames twice), `macos` on 15 and 26 (tests → both slices → frames twice → `Quill.app`, its checks, a DMG), `wasm` (bundle → jsdom smoke → upload) |
-| `deny.yml` | checks, and weekly | RustSec advisories, yanked and unmaintained crates against `Cargo.lock`: an advisory published today fails a lockfile that has not changed |
+| `deny.yml` | checks, and weekly | `cargo deny`: RustSec advisories, yanked and unmaintained crates, and where each comes from, against `Cargo.lock`: an advisory published today fails a lockfile that has not changed |
+| `dependabot-third-party.yml` | automation | commits the regenerated licence list on Dependabot's branches (`doc/third-party.md`) |
 | `dependabot-toolchain.yml` | automation | merges Dependabot's pull request for a new Rust once every check on it has passed |
 
 ## Why the shells are checked from Linux

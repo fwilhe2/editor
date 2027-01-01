@@ -208,6 +208,21 @@ fn export_and_import_are_the_bytes_save_would_write() {
     assert_eq!(ok(&["export", s(&file)]), "from\r\nelsewhere\r\n");
 }
 
+#[test]
+fn licences_lists_every_component_and_prints_every_text() {
+    let listed = json(&["licences"]);
+    let components = quill_core::third_party::components();
+    assert_eq!(
+        listed["components"].as_array().unwrap().len(),
+        components.len()
+    );
+    assert_eq!(
+        ok(&["licences", "--list"]).lines().count(),
+        components.len()
+    );
+    assert!(ok(&["licences"]).contains("Permission is hereby granted"));
+}
+
 /// What a release holds each binary to (`.github/scripts/check-version.sh`).
 #[test]
 fn the_version_names_the_build() {

@@ -59,8 +59,10 @@ If the licence changes from MIT:
 - `Cargo.toml`'s `[workspace.package] license`, `LICENSE`, and `LICENSES/<id>.txt` (download the
   SPDX text; remove `LICENSES/MIT.txt` if nothing is MIT any more).
 - Every SPDX licence line in every file header (they are uniform, so one `grep -rl` and one `sed`), and `REUSE.toml`.
-- `deny.toml`'s allow-list is about *dependencies* and does not change with your own licence — but a
-  copyleft licence of your own may let you accept more; that is a decision to write down there.
+- `ALLOWED` in `cli/tests/third_party.rs` is about *dependencies* and does not change with your own
+  licence — but a copyleft licence of your own may let you accept more; that is a decision to write
+  down there. The copyright holder is read from that file's header, and the list needs your licence's
+  text only where a file is under it.
 - The metainfo file's `project_license`, and `ui_win32/data/app.rc`'s `LegalCopyright`.
 
 If the author changes, rewrite every `SPDX-FileCopyrightText` line (they are uniform; one `sed`).

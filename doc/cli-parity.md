@@ -81,4 +81,5 @@ Free functions and types a shell uses that are not capabilities of the document,
 next reader does not go looking for their command:
 
 - `Command::ALL` — `quill commands` prints the table every window's menus are built from.
+- `third_party::notices`, `third_party::components` — `quill licences [--list]`.
 - `command::score` — the palette's ranking; the browser shell's Ctrl+K is its only caller.

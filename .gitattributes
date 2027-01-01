@@ -5,3 +5,7 @@
 # The same bytes on every machine. Git on Windows otherwise checks out CRLF, and a test that
 # compares bytes, a script bash runs and a file compiled in with `include_str!` all differ there.
 * text=auto eol=lf
+
+# Generated: collapsed in a pull request's diff.
+Cargo.lock linguist-generated
+core/src/third_party/data.rs linguist-generated

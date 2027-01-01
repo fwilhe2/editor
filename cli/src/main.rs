@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use quill_core::{App, Command, Delete, Frame, Motion, Search, Session};
+use quill_core::{App, Command, Delete, Frame, Motion, Search, Session, third_party};
 
 use report::{CommandRow, Format, Place, Report, Row, State};
 
@@ -196,6 +196,12 @@ enum Cmd {
     SaveAs { file: PathBuf, to: PathBuf },
     /// List the commands every window offers in its menus.
     Commands,
+    /// Print every third-party component this is built from, with its licence.
+    Licences {
+        /// One line each, without the licence texts.
+        #[arg(long)]
+        list: bool,
+    },
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -250,6 +256,15 @@ fn run(cli: &Cli) -> Result<Report, String> {
                         summary: c.summary(),
                     })
                     .collect(),
+            });
+        }
+        Cmd::Licences { list } => {
+            return Ok(if *list || cli.format == Format::Json {
+                Report::licences()
+            } else {
+                Report::Text {
+                    text: third_party::notices(),
+                }
             });
         }
         Cmd::New { file, force } => {
@@ -420,7 +435,7 @@ fn run(cli: &Cli) -> Result<Report, String> {
                 true,
             )));
         }
-        Cmd::New { .. } | Cmd::Commands => unreachable!("handled above"),
+        Cmd::New { .. } | Cmd::Commands | Cmd::Licences { .. } => unreachable!("handled above"),
     }
 
     let written = app.is_dirty();

@@ -67,13 +67,7 @@ else
 fi
 
 if command -v cargo-deny > /dev/null; then
-    gate licences cargo deny --locked check licenses bans sources
-else
-    skip licences "cargo install cargo-deny"
-fi
-
-if command -v cargo-deny > /dev/null; then
-    gate advisories cargo deny --locked check advisories
+    gate advisories cargo deny --locked check advisories bans sources
 else
     skip advisories "cargo install cargo-deny"
 fi

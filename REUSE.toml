@@ -16,3 +16,12 @@ SPDX-PackageDownloadLocation = "https://github.com/fwilhe2/editor"
 path = ["Cargo.lock", "ui_win32/data/app.ico", "ui_mac/data/icon.png", "doc/images/gtk-shell.png"]
 SPDX-FileCopyrightText = "2026 Florian Wilhelm <fwilhelm.wgt+github@gmail.com>"
 SPDX-License-Identifier = "MIT"
+
+# The third-party list (doc/third-party.md). It holds other projects' licence texts verbatim, whose
+# own copyright and SPDX lines would otherwise be read as this file's; `override` says the file is
+# ours and the texts in it are data.
+[[annotations]]
+path = "core/src/third_party/data.rs"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Florian Wilhelm <fwilhelm.wgt+github@gmail.com>"
+SPDX-License-Identifier = "MIT"

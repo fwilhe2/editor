@@ -7,7 +7,9 @@
 //! Every command produces one [`Report`], rendered as human text or as a single JSON object.
 //! Diagnostics never go to stdout: a caller parses it.
 
-use quill_core::{App, Position};
+use std::io::Write as _;
+
+use quill_core::{App, Position, third_party};
 use serde::Serialize;
 
 /// A 1-based (line, column) address. **The CLI is 1-based end to end and the core is 0-based**,
@@ -150,6 +152,10 @@ pub enum Report {
     Commands {
         commands: Vec<CommandRow>,
     },
+    /// `licences --list`.
+    Licences {
+        components: Vec<ComponentRow>,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -159,7 +165,32 @@ pub struct CommandRow {
     pub summary: &'static str,
 }
 
+/// One third-party component; its licence texts are `quill licences`' plain output.
+#[derive(Debug, Serialize)]
+pub struct ComponentRow {
+    pub name: &'static str,
+    pub version: &'static str,
+    pub licence: &'static str,
+    pub copyright: &'static str,
+    pub source: &'static str,
+}
+
 impl Report {
+    pub fn licences() -> Report {
+        Report::Licences {
+            components: third_party::components()
+                .iter()
+                .map(|c| ComponentRow {
+                    name: c.name,
+                    version: c.version,
+                    licence: c.licence,
+                    copyright: c.copyright,
+                    source: c.source,
+                })
+                .collect(),
+        }
+    }
+
     pub fn print(&self, format: Format) {
         if format == Format::Json {
             println!(
@@ -198,7 +229,15 @@ impl Report {
                     }
                 }
             }
-            Report::Text { text } => print!("{text}"),
+            // Not `print!`, which panics when the reader has had enough (`quill licences | head`).
+            Report::Text { text } => {
+                let _ = std::io::stdout().write_all(text.as_bytes());
+            }
+            Report::Licences { components } => {
+                for c in components {
+                    println!("{:<28} {:<12} {}", c.name, c.version, c.licence);
+                }
+            }
             Report::Commands { commands } => {
                 for c in commands {
                     println!("{:<20} {:<15} {}", c.id, c.label, c.summary);

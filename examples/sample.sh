@@ -74,5 +74,6 @@ printf 'windows\r\nline endings\r\n' > "$dir/crlf-source.txt"
 e save-as "$doc" "$dir/sample-copy.txt"
 e --format json info "$doc"
 e commands > /dev/null
+e licences > /dev/null
 
 echo "wrote $doc"
