@@ -29,6 +29,7 @@ it: **Quill**, a plain text editor. Six front-ends, all Rust, none holding docum
 | `doc/ci.md` | The two CI tiers, why the Windows and macOS shells are checked from Linux, the CI traps, and how to screenshot each GUI from Linux |
 | `doc/cli-parity.md` | Every `App` method and the CLI command reaching it — checked by a test |
 | `doc/third-party.md` | The generated list of components and licences every shell's About shows |
+| `doc/simplicity.md` | The rules for adding anything |
 | `doc/releasing.md` | How a version is decided and published, and what happens when GitHub has a bad day |
 | `doc/shells/*.md` | Each shell's conventions, how it is verified, and its named gaps |
 | `doc/decisions/` | Why Win32, why AppKit from Rust, why the template is shaped as it is |
@@ -55,6 +56,11 @@ Breaking one fails the build; know which test will tell you.
 10. **Every component's licence is on the list, and every licence on the allow list**
    (`cli/tests/third_party.rs`, which rewrites `core/src/third_party/data.rs` as it fails: read the
    diff and commit it).
+11. **Nothing talks to another computer**: no network crate, no socket, no network API turned on
+   (`cli/tests/local_only.rs`).
+12. **Long functions and cargo features only get fewer** (`cli/tests/simplicity.rs`,
+   `doc/simplicity.md`), and undo and the untouched save hold for random documents
+   (`core/tests/properties.rs`).
 
 ## The rules that are not, and matter as much
 

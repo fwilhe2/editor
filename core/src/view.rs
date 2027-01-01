@@ -122,7 +122,7 @@ pub(crate) struct Visual<'a> {
 }
 
 impl Visual<'_> {
-    pub fn layout(&self, line: usize) -> LineLayout {
+    pub(crate) fn layout(&self, line: usize) -> LineLayout {
         wrap(
             &self.doc.line_text(line),
             self.frame.width,
@@ -131,7 +131,7 @@ impl Visual<'_> {
     }
 
     /// The (line, row) a char offset is drawn on.
-    pub fn locate(&self, offset: usize) -> (usize, usize, LineLayout) {
+    pub(crate) fn locate(&self, offset: usize) -> (usize, usize, LineLayout) {
         let line = self.doc.line_of(offset);
         let layout = self.layout(line);
         let row = layout.row_of(offset - self.doc.line_start(line));
@@ -139,7 +139,7 @@ impl Visual<'_> {
     }
 
     /// `scroll` pulled into the document, so a stale offset never shows an empty frame.
-    pub fn clamp(&self, scroll: Scroll) -> Scroll {
+    pub(crate) fn clamp(&self, scroll: Scroll) -> Scroll {
         let last = self.doc.line_count() - 1;
         let line = (scroll.line as usize).min(last);
         let rows = self.layout(line).rows().len();
@@ -149,7 +149,7 @@ impl Visual<'_> {
         }
     }
 
-    pub fn next(&self, at: Scroll) -> Option<Scroll> {
+    pub(crate) fn next(&self, at: Scroll) -> Option<Scroll> {
         let rows = self.layout(at.line as usize).rows().len() as u64;
         if at.row + 1 < rows {
             Some(Scroll {
@@ -166,7 +166,7 @@ impl Visual<'_> {
         }
     }
 
-    pub fn previous(&self, at: Scroll) -> Option<Scroll> {
+    pub(crate) fn previous(&self, at: Scroll) -> Option<Scroll> {
         if at.row > 0 {
             Some(Scroll {
                 line: at.line,
@@ -184,7 +184,7 @@ impl Visual<'_> {
     }
 
     /// `at` moved `delta` rows, stopping at either end of the document.
-    pub fn step(&self, mut at: Scroll, delta: i64) -> Scroll {
+    pub(crate) fn step(&self, mut at: Scroll, delta: i64) -> Scroll {
         for _ in 0..delta.unsigned_abs() {
             let next = if delta > 0 {
                 self.next(at)
@@ -200,7 +200,7 @@ impl Visual<'_> {
     }
 
     /// The scroll position that keeps `offset` on screen, moving as little as possible.
-    pub fn follow(&self, scroll: Scroll, offset: usize) -> Scroll {
+    pub(crate) fn follow(&self, scroll: Scroll, offset: usize) -> Scroll {
         let scroll = self.clamp(scroll);
         let (line, row, _) = self.locate(offset);
         let caret = Scroll {
@@ -229,7 +229,7 @@ impl Visual<'_> {
     }
 
     /// The char offset under a point in the frame — a click.
-    pub fn hit(&self, scroll: Scroll, x: f32, y: f32) -> usize {
+    pub(crate) fn hit(&self, scroll: Scroll, x: f32, y: f32) -> usize {
         let mut at = self.clamp(scroll);
         let height = self.frame.metrics.line_height().max(f32::MIN_POSITIVE);
         let mut top = 0.0;
@@ -245,7 +245,12 @@ impl Visual<'_> {
     }
 
     /// Everything on screen, from `scroll` down.
-    pub fn view(&self, scroll: Scroll, caret: usize, selection: Option<(usize, usize)>) -> View {
+    pub(crate) fn view(
+        &self,
+        scroll: Scroll,
+        caret: usize,
+        selection: Option<(usize, usize)>,
+    ) -> View {
         let scroll = self.clamp(scroll);
         let row_height = self.frame.metrics.line_height();
         let mut rows = Vec::new();
